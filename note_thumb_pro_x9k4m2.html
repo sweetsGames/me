@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>note見出し画像「3秒」ジェネレーター【PRO完全版】</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="見出し画像PRO">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #0f766e;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: 56px;
+}
+header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header h1 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.badge-pro {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.header-note { font-size: 11.5px; color: #cbd5e1; }
+main {
+  max-width: 1180px;
+  margin: 16px auto 0;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; margin-top: 0; padding: 0 10px; }
+  .preview-col {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-radius: 0 0 16px 16px !important;
+    padding: 10px 12px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+  }
+  .preview-wrap { margin-bottom: 8px !important; padding: 6px !important; }
+  .drag-tip { font-size: 11.5px !important; padding: 6px 10px !important; margin-bottom: 6px !important; }
+}
+.panel {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+.sec-h {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f766e;
+  letter-spacing: 0.04em;
+  margin: 14px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid #e2e8f0;
+}
+.sec-h:first-child { margin-top: 0; }
+.field { margin-bottom: 11px; }
+.field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: #334155;
+}
+.field input[type="text"], .field textarea {
+  width: 100%;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+}
+.field input[type="text"]:focus, .field textarea:focus { border-color: var(--primary); }
+.field textarea { resize: vertical; min-height: 64px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.upload-box {
+  display: block;
+  border: 2px dashed #0f766e;
+  border-radius: 12px;
+  padding: 11px;
+  text-align: center;
+  background: #f0fdfa;
+  cursor: pointer;
+}
+.upload-box input { display: none; }
+.upload-title { font-size: 13px; font-weight: 800; color: #0f766e; }
+.upload-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+.btn-mini {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #334155;
+}
+.seg-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg-btn {
+  flex: 1;
+  min-width: 70px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.theme-btn {
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-btn.active { border-color: var(--primary); background: #f0fdfa; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.color-row { display: flex; align-items: center; gap: 8px; }
+.color-row input[type="color"] { width: 36px; height: 30px; border: none; border-radius: 6px; cursor: pointer; background: none; }
+
+.drag-tip {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preview-wrap {
+  background: #cbd5e1;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  cursor: grab;
+  touch-action: none;
+}
+canvas:active { cursor: grabbing; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-dl {
+  flex: 1;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-save {
+  background: #334155;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-msg { font-size: 11.5px; color: var(--primary); font-weight: 700; margin-top: 6px; min-height: 16px; }
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff;
+  max-width: 460px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  max-height: 90vh;
+  overflow: auto;
+}
+.modal h3 { font-size: 16.5px; margin-bottom: 8px; }
+.modal p { font-size: 12.5px; color: #475569; margin-bottom: 12px; }
+.modal img { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+.modal-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.modal-btn {
+  flex: 1;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.modal-close {
+  margin-top: 10px;
+  background: #e2e8f0;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 note見出し画像「3秒」ジェネレーター <span class="badge-pro">PRO 完全版</span></h1>
+  <div class="header-note">スマホ＆PC対応・背景写真自由・直接ドラッグ移動（1280×670px）</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="sec-h">1. 背景画像 ＆ 見やすさ自動補正</div>
+    <div class="field">
+      <label class="upload-box" for="in-bg-file">
+        <input type="file" id="in-bg-file" accept="image/*">
+        <div class="upload-title">📷 背景画像をアップロード（任意の写真・イラスト）</div>
+        <div class="upload-sub">ブラウザ内完結・外部送信ゼロ</div>
+      </label>
+    </div>
+
+    <div id="bg-controls" style="display:none; background:#f8fafc; padding:10px; border-radius:10px; margin-bottom:12px; border:1px solid #e2e8f0;">
+      <div class="field">
+        <label>暗さフィルター（オーバーレイ） <span id="ov-val">40%</span></label>
+        <input type="range" id="in-overlay" min="0" max="85" value="40" style="width:100%;">
+      </div>
+      <div class="field">
+        <label>背景ぼかし（文字を際立たせる） <span id="blur-val">2px</span></label>
+        <input type="range" id="in-blur" min="0" max="16" value="2" style="width:100%;">
+      </div>
+      <div class="field">
+        <label>写真ズーム <span id="zoom-val">100%</span></label>
+        <input type="range" id="in-zoom" min="100" max="200" value="100" style="width:100%;">
+      </div>
+      <div class="row-2">
+        <div class="field" style="margin-bottom:0;">
+          <label>写真 左右位置</label>
+          <input type="range" id="in-bgx" min="-200" max="200" value="0" style="width:100%;">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>写真 上下位置</label>
+          <input type="range" id="in-bgy" min="-200" max="200" value="0" style="width:100%;">
+        </div>
+      </div>
+      <button class="btn-mini" id="btn-clear-bg" style="width:100%; margin-top:8px;">✕ 背景画像を解除してテーマ色に戻す</button>
+    </div>
+
+    <div class="sec-h">2. テキスト ＆ アイコン</div>
+    <div class="field">
+      <label>メインタイトル（改行OK）</label>
+      <textarea id="in-title">どんな背景写真でもくっきり！
+note見出し画像を3秒で作るツール</textarea>
+    </div>
+    <div class="field">
+      <label>サブタイトル</label>
+      <input type="text" id="in-sub" value="文字・アイコンも画面上で自由にドラッグ移動できます">
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>バッジ（カテゴリ）</label>
+        <input type="text" id="in-badge" value="AI実践ツール研究所">
+      </div>
+      <div class="field">
+        <label>アイコン（絵文字）</label>
+        <input type="text" id="in-emoji" value="🛠️">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>著者クレジット</label>
+        <input type="text" id="in-author" value="@joshtechsup">
+      </div>
+      <div class="field">
+        <label>文字サイズ <span id="size-val">54px</span></label>
+        <input type="range" id="in-size" min="36" max="74" value="54" style="width:100%;">
+      </div>
+    </div>
+
+    <div class="sec-h">3. どんな背景でも文字を見やすくする加工</div>
+    <div class="field">
+      <label>視認性エフェクト</label>
+      <div class="seg-row" id="fx-row">
+        <button class="seg-btn active" data-fx="glass">すりガラス帯</button>
+        <button class="seg-btn" data-fx="outline">くっきり太フチ</button>
+        <button class="seg-btn" data-fx="shadow">立体シャドウ</button>
+        <button class="seg-btn" data-fx="none">フラット</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>文字揃え</label>
+      <div class="seg-row" id="align-row">
+        <button class="seg-btn active" data-align="left">左寄せ</button>
+        <button class="seg-btn" data-align="center">中央寄せ</button>
+        <button class="seg-btn" data-align="right">右寄せ</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>ベーステーマ（全8種）</label>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+    <div class="field">
+      <label>カスタム文字色 ＆ アクセント色</label>
+      <div class="row-2">
+        <div class="color-row">
+          <input type="color" id="in-txcolor" value="#ffffff">
+          <label style="margin:0;font-weight:600;font-size:11.5px;cursor:pointer;">
+            <input type="checkbox" id="use-custom-tx"> 文字色固定
+          </label>
+        </div>
+        <div class="color-row">
+          <input type="color" id="in-accent" value="#0f766e">
+          <label style="margin:0;font-weight:600;font-size:11.5px;cursor:pointer;">
+            <input type="checkbox" id="use-custom-accent"> アクセント固定
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel preview-col">
+    <div class="drag-tip">
+      <span>🖱️ タイトル・バッジ・絵文字は指やマウスで移動OK</span>
+      <button class="btn-mini" id="btn-reset-pos">↺ 配置リセット</button>
+    </div>
+    <div class="preview-wrap">
+      <canvas id="cv" width="1280" height="670"></canvas>
+    </div>
+    <div class="actions">
+      <button class="btn-dl" id="btn-dl">📥 高画質PNGを保存（スマホ対応）</button>
+      <button class="btn-save" id="btn-save">💾 定番設定を保存</button>
+    </div>
+    <div class="status-msg" id="status-msg"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="save-modal-bg">
+  <div class="modal">
+    <h3>📥 高画質PNGが完成しました！</h3>
+    <p>スマホの場合は、下のボタンから保存するか、<strong>画像を長押しして「写真に保存」</strong>を選んでください。</p>
+    <img id="save-img" alt="完成見出し画像">
+    <div class="modal-btns">
+      <button class="modal-btn" id="btn-native-share" style="background:#0284c7;color:#fff;display:none;">📤 共有して写真に保存</button>
+      <button class="modal-btn" id="btn-direct-dl" style="background:#0f766e;color:#fff;">💾 PNGファイルを保存</button>
+    </div>
+    <button class="modal-close" onclick="closeSaveModal()">閉じる</button>
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  { id: 'clean', name: 'クリーン白', bg1: '#ffffff', bg2: '#f1f5f9', text: '#0f172a', sub: '#334155', accent: '#0f766e', badgeBg: '#0f766e', badgeTx: '#ffffff', dark: false },
+  { id: 'teal', name: 'ディープティール', bg1: '#0f766e', bg2: '#134e4a', text: '#ffffff', sub: '#ccfbf1', accent: '#5eead4', badgeBg: '#5eead4', badgeTx: '#0f172a', dark: true },
+  { id: 'sunset', name: 'サンセット', bg1: '#fff7ed', bg2: '#ffedd5', text: '#431407', sub: '#9a3412', accent: '#ea580c', badgeBg: '#ea580c', badgeTx: '#ffffff', dark: false },
+  { id: 'midnight', name: 'ミッドナイト', bg1: '#0f172a', bg2: '#1e1b4b', text: '#f8fafc', sub: '#c7d2fe', accent: '#38bdf8', badgeBg: '#38bdf8', badgeTx: '#0f172a', dark: true },
+  { id: 'pastel', name: 'ソフトパステル', bg1: '#fdf2f8', bg2: '#f3e8ff', text: '#3b0764', sub: '#6b21a8', accent: '#db2777', badgeBg: '#db2777', badgeTx: '#ffffff', dark: false },
+  { id: 'editorial', name: '雑誌モノクロ', bg1: '#fafaf9', bg2: '#e7e5e4', text: '#18181b', sub: '#52525b', accent: '#18181b', badgeBg: '#18181b', badgeTx: '#ffffff', dark: false },
+  { id: 'mint', name: 'フレッシュミント', bg1: '#ecfdf5', bg2: '#d1fae5', text: '#064e3b', sub: '#047857', accent: '#10b981', badgeBg: '#059669', badgeTx: '#ffffff', dark: false },
+  { id: 'royal', name: 'ロイヤルネイビー', bg1: '#1e3a8a', bg2: '#1d4ed8', text: '#ffffff', sub: '#dbeafe', accent: '#fbbf24', badgeBg: '#fbbf24', badgeTx: '#0f172a', dark: true }
+];
+
+const DEFAULT_POS = {
+  badge: { x: 96, y: 88 },
+  text:  { x: 96, y: 196 },
+  emoji: { x: 1090, y: 335 }
+};
+
+let currentTheme = THEMES[1];
+let fxMode = 'glass';
+let alignMode = 'left';
+let bgImage = null;
+let pos = JSON.parse(JSON.stringify(DEFAULT_POS));
+let boxes = {};
+let dragging = null;
+let dragOffset = { x: 0, y: 0 };
+let lastDataUrl = '';
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const STORAGE_KEY = 'ai_lab_note_thumb_pro_v2';
+
+function buildThemeButtons() {
+  const grid = document.getElementById('theme-grid');
+  grid.innerHTML = '';
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'theme-btn' + (t.id === currentTheme.id ? ' active' : '');
+    b.innerHTML = `<span class="dot" style="background:${t.accent}"></span>${t.name}`;
+    b.onclick = () => { currentTheme = t; buildThemeButtons(); render(); };
+    grid.appendChild(b);
+  });
+}
+
+function wrapLines(text, maxWidth, font) {
+  ctx.font = font;
+  const lines = [];
+  text.split('\n').forEach(p => {
+    let line = '';
+    for (const ch of p) {
+      if (ctx.measureText(line + ch).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+
+function drawCoverImage(img) {
+  const W = 1280, H = 670;
+  const zoom = Number(document.getElementById('in-zoom').value) / 100;
+  const ox = Number(document.getElementById('in-bgx').value);
+  const oy = Number(document.getElementById('in-bgy').value);
+  document.getElementById('zoom-val').textContent = Math.round(zoom * 100) + '%';
+
+  const ir = img.width / img.height;
+  const cr = W / H;
+  let dw, dh;
+  if (ir > cr) { dh = H * zoom; dw = dh * ir; }
+  else { dw = W * zoom; dh = dw / ir; }
+  const dx = (W - dw) / 2 + ox;
+  const dy = (H - dh) / 2 + oy;
+
+  const blurPx = Number(document.getElementById('in-blur').value);
+  document.getElementById('blur-val').textContent = blurPx + 'px';
+  ctx.save();
+  if (blurPx > 0) ctx.filter = `blur(${blurPx}px)`;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function render(showGuide = false) {
+  const W = 1280, H = 670;
+  const t = currentTheme;
+  const hasBg = !!bgImage;
+  const useCustomAccent = document.getElementById('use-custom-accent').checked;
+  const useCustomTx = document.getElementById('use-custom-tx').checked;
+  const accent = useCustomAccent ? document.getElementById('in-accent').value : t.accent;
+  const badgeBg = useCustomAccent ? accent : t.badgeBg;
+  const badgeTx = useCustomAccent ? '#ffffff' : t.badgeTx;
+
+  if (hasBg) {
+    drawCoverImage(bgImage);
+    const ov = Number(document.getElementById('in-overlay').value) / 100;
+    document.getElementById('ov-val').textContent = Math.round(ov * 100) + '%';
+    ctx.fillStyle = `rgba(15, 23, 42, ${ov})`;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, t.bg1);
+    g.addColorStop(1, t.bg2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, 24, H);
+
+  const isDarkBg = hasBg || t.dark;
+  const textColor = useCustomTx ? document.getElementById('in-txcolor').value : (hasBg ? '#ffffff' : t.text);
+  const subColor = useCustomTx ? textColor : (hasBg ? '#f1f5f9' : t.sub);
+
+  boxes = {};
+
+  const size = Number(document.getElementById('in-size').value);
+  document.getElementById('size-val').textContent = size + 'px';
+  const titleFont = `900 ${size}px "Hiragino Kaku Gothic ProN", sans-serif`;
+  const subFont = '700 28px "Hiragino Kaku Gothic ProN", sans-serif';
+  const maxW = 920;
+  const lines = wrapLines(document.getElementById('in-title').value, maxW, titleFont).slice(0, 4);
+  const subText = document.getElementById('in-sub').value.trim();
+
+  ctx.font = titleFont;
+  let blockW = 0;
+  lines.forEach(l => { blockW = Math.max(blockW, ctx.measureText(l).width); });
+  if (subText) {
+    ctx.font = subFont;
+    blockW = Math.max(blockW, ctx.measureText(subText).width);
+  }
+  const lineH = Math.round(size * 1.38);
+  const blockH = lines.length * lineH + (subText ? 48 : 0);
+
+  let drawX = pos.text.x;
+  let boxLeft = drawX;
+  if (alignMode === 'center') boxLeft = drawX - blockW / 2;
+  else if (alignMode === 'right') boxLeft = drawX - blockW;
+
+  const padX = 28, padY = 22;
+  boxes.text = { x: boxLeft - padX, y: pos.text.y - padY, w: blockW + padX * 2, h: blockH + padY * 2 };
+
+  if (fxMode === 'glass') {
+    ctx.save();
+    ctx.fillStyle = isDarkBg ? 'rgba(15, 23, 42, 0.62)' : 'rgba(255, 255, 255, 0.80)';
+    ctx.strokeStyle = isDarkBg ? 'rgba(255, 255, 255, 0.25)' : 'rgba(15, 23, 42, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(boxes.text.x, boxes.text.y, boxes.text.w, boxes.text.h, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.textAlign = alignMode;
+  ctx.textBaseline = 'top';
+  if (fxMode === 'shadow' || fxMode === 'glass') {
+    ctx.shadowColor = isDarkBg ? 'rgba(0, 0, 0, 0.65)' : 'rgba(0, 0, 0, 0.18)';
+    ctx.shadowBlur = fxMode === 'shadow' ? 16 : 8;
+    ctx.shadowOffsetY = 4;
+  }
+
+  ctx.font = titleFont;
+  let cy = pos.text.y;
+  lines.forEach(line => {
+    if (fxMode === 'outline') {
+      ctx.lineWidth = 12;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = isDarkBg ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeText(line, drawX, cy);
+    }
+    ctx.fillStyle = textColor;
+    ctx.fillText(line, drawX, cy);
+    cy += lineH;
+  });
+
+  if (subText) {
+    ctx.font = subFont;
+    if (fxMode === 'outline') {
+      ctx.lineWidth = 8;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = isDarkBg ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeText(subText, drawX, cy + 12);
+    }
+    ctx.fillStyle = subColor;
+    ctx.fillText(subText, drawX, cy + 12);
+  }
+  ctx.restore();
+
+  const badgeText = document.getElementById('in-badge').value.trim();
+  if (badgeText) {
+    ctx.save();
+    ctx.font = 'bold 28px "Hiragino Kaku Gothic ProN", sans-serif';
+    const bw = ctx.measureText(badgeText).width + 44;
+    const bh = 54;
+    ctx.fillStyle = badgeBg;
+    ctx.shadowColor = 'rgba(0,0,0,0.25)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.roundRect(pos.badge.x, pos.badge.y, bw, bh, 27);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = badgeTx;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, pos.badge.x + bw / 2, pos.badge.y + bh / 2);
+    ctx.restore();
+    boxes.badge = { x: pos.badge.x, y: pos.badge.y, w: bw, h: bh };
+  }
+
+  const emoji = document.getElementById('in-emoji').value.trim();
+  if (emoji) {
+    ctx.save();
+    ctx.font = '128px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 14;
+    ctx.fillText(emoji, pos.emoji.x, pos.emoji.y);
+    ctx.restore();
+    boxes.emoji = { x: pos.emoji.x - 75, y: pos.emoji.y - 75, w: 150, h: 150 };
+  }
+
+  const author = document.getElementById('in-author').value.trim();
+  if (author) {
+    ctx.save();
+    ctx.font = '700 24px sans-serif';
+    ctx.fillStyle = isDarkBg ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.75)';
+    ctx.textAlign = 'right';
+    ctx.shadowColor = isDarkBg ? 'rgba(0,0,0,0.6)' : 'none';
+    ctx.shadowBlur = 6;
+    ctx.fillText(author, W - 44, H - 38);
+    ctx.restore();
+  }
+
+  if (showGuide && dragging && boxes[dragging]) {
+    const b = boxes[dragging];
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 8]);
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.restore();
+  }
+}
+
+function getCanvasPoint(e) {
+  const r = cv.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (1280 / r.width),
+    y: (e.clientY - r.top) * (670 / r.height)
+  };
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  const pt = getCanvasPoint(e);
+  for (const key of ['emoji', 'badge', 'text']) {
+    const b = boxes[key];
+    if (b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+      dragging = key;
+      dragOffset.x = pt.x - pos[key].x;
+      dragOffset.y = pt.y - pos[key].y;
+      cv.setPointerCapture(e.pointerId);
+      render(true);
+      break;
+    }
+  }
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const pt = getCanvasPoint(e);
+  pos[dragging].x = Math.round(pt.x - dragOffset.x);
+  pos[dragging].y = Math.round(pt.y - dragOffset.y);
+  render(true);
+});
+cv.addEventListener('pointerup', () => {
+  if (!dragging) return;
+  dragging = null;
+  render(false);
+});
+
+document.getElementById('in-bg-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      bgImage = img;
+      document.getElementById('bg-controls').style.display = 'block';
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btn-clear-bg').addEventListener('click', () => {
+  bgImage = null;
+  document.getElementById('in-bg-file').value = '';
+  document.getElementById('bg-controls').style.display = 'none';
+  render();
+});
+
+document.getElementById('btn-reset-pos').addEventListener('click', () => {
+  pos = JSON.parse(JSON.stringify(DEFAULT_POS));
+  if (alignMode === 'center') pos.text.x = 640;
+  else if (alignMode === 'right') pos.text.x = 1180;
+  render();
+});
+
+document.querySelectorAll('#fx-row .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#fx-row .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    fxMode = btn.dataset.fx;
+    render();
+  });
+});
+
+document.querySelectorAll('#align-row .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#align-row .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    alignMode = btn.dataset.align;
+    if (alignMode === 'left') pos.text.x = 96;
+    else if (alignMode === 'center') pos.text.x = 640;
+    else if (alignMode === 'right') pos.text.x = 1180;
+    render();
+  });
+});
+
+['in-title', 'in-sub', 'in-badge', 'in-emoji', 'in-author', 'in-size', 'in-overlay', 'in-blur', 'in-zoom', 'in-bgx', 'in-bgy', 'in-txcolor', 'use-custom-tx', 'in-accent', 'use-custom-accent'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => render());
+  document.getElementById(id).addEventListener('change', () => render());
+});
+
+document.getElementById('btn-save').addEventListener('click', () => {
+  const payload = {
+    themeId: currentTheme.id, fxMode, alignMode, pos,
+    badge: document.getElementById('in-badge').value,
+    author: document.getElementById('in-author').value,
+    emoji: document.getElementById('in-emoji').value
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  const m = document.getElementById('status-msg');
+  m.textContent = '✅ 定番デザイン・配置をブラウザに保存しました';
+  setTimeout(() => { m.textContent = ''; }, 3000);
+});
+
+document.getElementById('btn-dl').addEventListener('click', () => {
+  render(false);
+  lastDataUrl = cv.toDataURL('image/png');
+  document.getElementById('save-img').src = lastDataUrl;
+  const shareBtn = document.getElementById('btn-native-share');
+  shareBtn.style.display = (navigator.canShare && navigator.share) ? 'block' : 'none';
+  document.getElementById('save-modal-bg').classList.add('open');
+});
+
+document.getElementById('btn-direct-dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = lastDataUrl;
+  a.download = 'note_thumbnail_pro.png';
+  a.click();
+});
+
+document.getElementById('btn-native-share').addEventListener('click', async () => {
+  try {
+    const blob = await (await fetch(lastDataUrl)).blob();
+    const file = new File([blob], 'note_thumbnail_pro.png', { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'note見出し画像PRO' });
+    }
+  } catch (e) {}
+});
+
+function closeSaveModal() { document.getElementById('save-modal-bg').classList.remove('open'); }
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) {
+    if (saved.badge !== undefined) document.getElementById('in-badge').value = saved.badge;
+    if (saved.author !== undefined) document.getElementById('in-author').value = saved.author;
+    if (saved.emoji !== undefined) document.getElementById('in-emoji').value = saved.emoji;
+    if (saved.pos) pos = saved.pos;
+    const f = THEMES.find(x => x.id === saved.themeId);
+    if (f) currentTheme = f;
+  }
+} catch (e) {}
+
+buildThemeButtons();
+render();
+</script>
+</body>
+</html>
