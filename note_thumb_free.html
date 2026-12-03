@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>note見出し画像「3秒」ジェネレーター【無料お試し版】</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="見出し画像ジェネレーター">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #0f766e;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: 56px;
+}
+header {
+  background: #0f172a;
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header h1 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.badge-free {
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.header-note { font-size: 11.5px; color: #cbd5e1; }
+main {
+  max-width: 1140px;
+  margin: 16px auto 0;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; margin-top: 0; padding: 0 10px; }
+  .preview-col {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-radius: 0 0 16px 16px !important;
+    padding: 10px 12px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+  }
+  .preview-wrap { margin-bottom: 8px !important; padding: 6px !important; }
+  .hint { display: none; }
+}
+.panel {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+.field { margin-bottom: 13px; }
+.field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #334155;
+}
+.field input[type="text"], .field textarea {
+  width: 100%;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.field input[type="text"]:focus, .field textarea:focus { border-color: var(--primary); }
+.field textarea { resize: vertical; min-height: 68px; }
+.upload-box {
+  display: block;
+  border: 2px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  background: #f8fafc;
+  cursor: pointer;
+}
+.upload-box input { display: none; }
+.upload-title { font-size: 13px; font-weight: 800; color: #0f766e; }
+.upload-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.upload-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-mini {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #334155;
+}
+.seg-row { display: flex; gap: 6px; }
+.seg-btn {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+.seg-btn.locked { background: #f8fafc; color: #94a3b8; border-style: dashed; }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.theme-btn {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.theme-btn.active { border-color: var(--primary); background: #f0fdfa; }
+.theme-btn.locked { background: #f8fafc; color: #94a3b8; border-style: dashed; }
+.dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+.locked-box {
+  background: #fffbeb;
+  border: 1.5px dashed #f59e0b;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #92400e;
+}
+.locked-box strong { display: block; margin-bottom: 4px; font-size: 12.5px; }
+.pro-cta {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.preview-wrap {
+  background: #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.btn-dl {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff;
+  max-width: 460px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  max-height: 90vh;
+  overflow: auto;
+}
+.modal h3 { font-size: 16.5px; margin-bottom: 8px; }
+.modal p { font-size: 12.5px; color: #475569; margin-bottom: 12px; }
+.modal img { width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+.modal-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.modal-btn {
+  flex: 1;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.modal-close {
+  margin-top: 10px;
+  background: #e2e8f0;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 note見出し画像「3秒」ジェネレーター <span class="badge-free">無料お試し版</span></h1>
+  <div class="header-note">スマホ・PC対応／外部送信ゼロ（1280×670px）</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="field">
+      <label>① 背景画像を選ぶ（無料でお試しOK）</label>
+      <label class="upload-box" for="in-bg-file">
+        <input type="file" id="in-bg-file" accept="image/*">
+        <div class="upload-title">📷 スマホ写真・画像をアップロード</div>
+        <div class="upload-sub">どんな写真でも自動で暗さ補正して文字を見やすくします</div>
+      </label>
+      <div class="upload-actions" id="bg-actions" style="display:none;">
+        <button class="btn-mini" id="btn-clear-bg">✕ 背景画像を解除</button>
+      </div>
+    </div>
+
+    <div class="field" id="overlay-field" style="display:none;">
+      <label>背景の暗さ補正（文字を見やすく） <span id="ov-val">45%</span></label>
+      <input type="range" id="in-overlay" min="0" max="80" value="45" style="width:100%;">
+    </div>
+
+    <div class="field">
+      <label>② メインタイトル（改行できます）</label>
+      <textarea id="in-title">どんな背景写真でもくっきり！
+note見出し画像を3秒で作るツール</textarea>
+    </div>
+    <div class="field">
+      <label>サブタイトル</label>
+      <input type="text" id="in-sub" value="スマホでもPCでもブラウザ完結で今すぐ使える">
+    </div>
+    <div class="field">
+      <label>左上バッジ</label>
+      <input type="text" id="in-badge" value="AI実践ツール研究所">
+    </div>
+    <div class="field">
+      <label>文字の配置</label>
+      <div class="seg-row">
+        <button class="seg-btn active" data-align="left">左寄せ</button>
+        <button class="seg-btn" data-align="center">中央</button>
+        <button class="seg-btn locked" onclick="openProModal()">🖱️ 自由ドラッグ 🔒</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>文字の見やすさ加工</label>
+      <div class="seg-row">
+        <button class="seg-btn active" data-fx="shadow">くっきり影</button>
+        <button class="seg-btn locked" onclick="openProModal()">袋文字 🔒</button>
+        <button class="seg-btn locked" onclick="openProModal()">すりガラス帯 🔒</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>単色ベーステーマ（背景画像なし時）</label>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+
+    <div class="locked-box">
+      <strong>🔒 有料PRO完全版で解放される機能</strong>
+      ・文字・バッジ・絵文字アイコンを画面上で自由にドラッグ移動<br>
+      ・背景ぼかし（ブラー）・写真ズーム＆位置微調整<br>
+      ・「すりガラス帯」「くっきり太フチ」でどんな派手な写真でも視認性100%<br>
+      ・全8テーマ＆定番設定保存＆右下の透かしなし出力
+      <a class="pro-cta" href="#pro" onclick="openProModal(event)">✨ 有料PRO完全版（note）を見る →</a>
+    </div>
+  </section>
+
+  <section class="panel preview-col">
+    <div class="preview-wrap">
+      <canvas id="cv" width="1280" height="670"></canvas>
+    </div>
+    <button class="btn-dl" id="btn-dl">📥 この見出し画像を保存する（スマホ対応）</button>
+    <p class="hint">※ アップロードした画像はブラウザ内だけで処理され、外部サーバーへは一切送信されません。</p>
+  </section>
+</main>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3>🔒 有料PRO完全版の機能です</h3>
+    <p>PRO完全版では、文字やアイコンの自由ドラッグ移動、背景ぼかし、すりガラス帯・太フチ加工、写真のズーム＆位置調整、透かしなし保存がすべて使えます！</p>
+    <a class="pro-cta" href="https://note.com/joshtechsup" target="_blank" rel="noopener">noteで有料PRO完全版をチェックする</a>
+    <button class="modal-close" onclick="closeProModal()">閉じる</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="save-modal-bg">
+  <div class="modal">
+    <h3>📥 画像が完成しました！</h3>
+    <p>スマホの場合は、下のボタンから保存するか、<strong>画像を長押しして「写真に保存」</strong>を選んでください。</p>
+    <img id="save-img" alt="完成見出し画像">
+    <div class="modal-btns">
+      <button class="modal-btn" id="btn-native-share" style="background:#0284c7;color:#fff;display:none;">📤 共有して写真に保存</button>
+      <button class="modal-btn" id="btn-direct-dl" style="background:#0f766e;color:#fff;">💾 PNGファイルを保存</button>
+    </div>
+    <button class="modal-close" onclick="closeSaveModal()">閉じる</button>
+  </div>
+</div>
+
+<script>
+const THEMES = [
+  { id: 'clean', name: 'クリーン白', free: true, bg1: '#ffffff', bg2: '#f1f5f9', text: '#0f172a', sub: '#475569', accent: '#0f766e', badgeBg: '#0f766e', badgeTx: '#ffffff', dot: '#0f766e', dark: false },
+  { id: 'teal', name: 'ディープティール', free: true, bg1: '#0f766e', bg2: '#134e4a', text: '#ffffff', sub: '#ccfbf1', accent: '#5eead4', badgeBg: '#5eead4', badgeTx: '#0f172a', dot: '#134e4a', dark: true },
+  { id: 'sunset', name: 'サンセット', free: false, dot: '#f97316' },
+  { id: 'midnight', name: 'ミッドナイト', free: false, dot: '#1e1b4b' }
+];
+
+let currentTheme = THEMES[1];
+let alignMode = 'left';
+let bgImage = null;
+let lastDataUrl = '';
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function buildThemeButtons() {
+  const grid = document.getElementById('theme-grid');
+  grid.innerHTML = '';
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'theme-btn' + (t.id === currentTheme.id ? ' active' : '') + (!t.free ? ' locked' : '');
+    b.innerHTML = `<span><span class="dot" style="background:${t.dot}"></span>${t.name}</span><span>${t.free ? '' : '🔒'}</span>`;
+    b.onclick = () => {
+      if (!t.free) { openProModal(); return; }
+      currentTheme = t;
+      buildThemeButtons();
+      render();
+    };
+    grid.appendChild(b);
+  });
+}
+
+function wrapLines(text, maxWidth, font) {
+  ctx.font = font;
+  const lines = [];
+  text.split('\n').forEach(p => {
+    let line = '';
+    for (const ch of p) {
+      if (ctx.measureText(line + ch).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+
+function drawCoverImage(img) {
+  const W = 1280, H = 670;
+  const ir = img.width / img.height;
+  const cr = W / H;
+  let dw, dh, dx, dy;
+  if (ir > cr) { dh = H; dw = H * ir; dx = (W - dw) / 2; dy = 0; }
+  else { dw = W; dh = W / ir; dx = 0; dy = (H - dh) / 2; }
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+function render() {
+  const W = 1280, H = 670;
+  const t = currentTheme;
+  const hasBg = !!bgImage;
+
+  if (hasBg) {
+    drawCoverImage(bgImage);
+    const ov = Number(document.getElementById('in-overlay').value) / 100;
+    document.getElementById('ov-val').textContent = Math.round(ov * 100) + '%';
+    ctx.fillStyle = `rgba(15, 23, 42, ${ov})`;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, t.bg1);
+    g.addColorStop(1, t.bg2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  ctx.fillStyle = t.accent;
+  ctx.fillRect(0, 0, 24, H);
+
+  const textColor = hasBg ? '#ffffff' : t.text;
+  const subColor = hasBg ? '#f1f5f9' : t.sub;
+  const xBase = alignMode === 'center' ? W / 2 : 96;
+  ctx.textAlign = alignMode === 'center' ? 'center' : 'left';
+
+  const badgeText = document.getElementById('in-badge').value.trim();
+  if (badgeText) {
+    ctx.font = 'bold 28px "Hiragino Kaku Gothic ProN", sans-serif';
+    const bw = ctx.measureText(badgeText).width + 44;
+    const bx = alignMode === 'center' ? (W - bw) / 2 : 96;
+    ctx.fillStyle = t.badgeBg;
+    ctx.beginPath();
+    ctx.roundRect(bx, 86, bw, 54, 27);
+    ctx.fill();
+    ctx.fillStyle = t.badgeTx;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeText, bx + bw / 2, 113);
+    ctx.textAlign = alignMode === 'center' ? 'center' : 'left';
+  }
+
+  ctx.save();
+  if (hasBg || t.dark) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+  }
+
+  const titleFont = '900 58px "Hiragino Kaku Gothic ProN", sans-serif';
+  const lines = wrapLines(document.getElementById('in-title').value, W - 210, titleFont).slice(0, 4);
+  ctx.font = titleFont;
+  ctx.fillStyle = textColor;
+  ctx.textBaseline = 'top';
+  let y = 190;
+  lines.forEach(line => {
+    ctx.fillText(line, xBase, y);
+    y += 82;
+  });
+
+  const subText = document.getElementById('in-sub').value.trim();
+  if (subText) {
+    ctx.font = '700 30px "Hiragino Kaku Gothic ProN", sans-serif';
+    ctx.fillStyle = subColor;
+    ctx.fillText(subText, xBase, Math.min(y + 22, 540));
+  }
+  ctx.restore();
+
+  ctx.font = '700 20px sans-serif';
+  ctx.fillStyle = hasBg || t.dark ? 'rgba(255,255,255,0.55)' : 'rgba(100,116,139,0.55)';
+  ctx.textAlign = 'right';
+  ctx.fillText('Free Trial Preview', W - 40, H - 34);
+  ctx.textAlign = 'left';
+}
+
+document.getElementById('in-bg-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      bgImage = img;
+      document.getElementById('bg-actions').style.display = 'flex';
+      document.getElementById('overlay-field').style.display = 'block';
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btn-clear-bg').addEventListener('click', () => {
+  bgImage = null;
+  document.getElementById('in-bg-file').value = '';
+  document.getElementById('bg-actions').style.display = 'none';
+  document.getElementById('overlay-field').style.display = 'none';
+  render();
+});
+
+document.querySelectorAll('.seg-btn[data-align]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg-btn[data-align]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    alignMode = btn.dataset.align;
+    render();
+  });
+});
+
+['in-title', 'in-sub', 'in-badge', 'in-overlay'].forEach(id => {
+  document.getElementById(id).addEventListener('input', render);
+});
+
+document.getElementById('btn-dl').addEventListener('click', () => {
+  lastDataUrl = cv.toDataURL('image/png');
+  document.getElementById('save-img').src = lastDataUrl;
+  const shareBtn = document.getElementById('btn-native-share');
+  shareBtn.style.display = (navigator.canShare && navigator.share) ? 'block' : 'none';
+  document.getElementById('save-modal-bg').classList.add('open');
+});
+
+document.getElementById('btn-direct-dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = lastDataUrl;
+  a.download = 'note_thumbnail_free.png';
+  a.click();
+});
+
+document.getElementById('btn-native-share').addEventListener('click', async () => {
+  try {
+    const blob = await (await fetch(lastDataUrl)).blob();
+    const file = new File([blob], 'note_thumbnail_free.png', { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'note見出し画像' });
+    }
+  } catch (e) {}
+});
+
+function openProModal(e) { if (e) e.preventDefault(); document.getElementById('modal-bg').classList.add('open'); }
+function closeProModal() { document.getElementById('modal-bg').classList.remove('open'); }
+function closeSaveModal() { document.getElementById('save-modal-bg').classList.remove('open'); }
+
+buildThemeButtons();
+render();
+</script>
+</body>
+</html>
