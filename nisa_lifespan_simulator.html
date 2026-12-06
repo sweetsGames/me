@@ -283,6 +283,48 @@
       transition: width 0.2s ease;
     }
 
+    .nisa-meter.over-limit {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .nisa-meter.over-limit .nisa-bar-fill {
+      background: linear-gradient(90deg, #fb7185, #e11d48);
+    }
+
+    .nisa-warn-msg {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #ffe4e6;
+      border-radius: 8px;
+      color: #9f1239;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .nisa-meter.over-limit .nisa-warn-msg {
+      display: block;
+    }
+
+    .nisa-fix-btn {
+      margin-top: 6px;
+      border: none;
+      background: #e11d48;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .nisa-fix-btn:hover {
+      background: #be123c;
+    }
+
     /* KPI Summary Cards */
     .kpi-grid {
       display: grid;
@@ -641,13 +683,17 @@
           <div class="range-hints"><span>0%</span><span>5%</span><span>10%</span></div>
         </div>
 
-        <div class="nisa-meter">
-          <div style="display:flex; justify-content:space-between; font-weight:800; color:#0369a1;">
-            <span>累計積立元本（新NISA枠 1,800万円目安）</span>
+        <div class="nisa-meter" id="nisaMeterBox">
+          <div style="display:flex; justify-content:space-between; font-weight:800; color:#0369a1;" id="nisaMeterHead">
+            <span>累計積立元本（新NISA上限 1,800万円）</span>
             <span id="nisaTotalText">1,800万円</span>
           </div>
           <div class="nisa-bar-bg">
             <div class="nisa-bar-fill" id="nisaBarFill" style="width:100%;"></div>
+          </div>
+          <div class="nisa-warn-msg" id="nisaWarnMsg">
+            <div id="nisaWarnText">⚠️ 新NISAの生涯投資枠（1,800万円）を超えています。</div>
+            <button type="button" class="nisa-fix-btn" id="nisaAutoFixBtn">✨ 1,800万円以内に自動調整する</button>
           </div>
         </div>
 
@@ -816,7 +862,7 @@
           withdrawRate: 4.0, decRate: 2.5, inflationRate: 1.0
         },
         fire: {
-          currentAge: 38, initialAsset: 1000, monthlyInvest: 15, investYears: 12,
+          currentAge: 38, initialAsset: 1000, monthlyInvest: 15, investYears: 10,
           accRate: 5.0, retireAge: 50, mode: 'rate', monthlyWithdraw: 20,
           withdrawRate: 4.0, decRate: 4.0, inflationRate: 2.0
         }
@@ -874,8 +920,10 @@
         const rAccMonthly = (params.accRate / 100) / 12;
         const rDecMonthly = (params.decRate / 100) / 12;
 
+        const NISA_LIMIT = 1800;
         let balance = params.initialAsset;
         let principal = params.initialAsset;
+        let addedContribTotal = 0;
         let totalWithdrawn = 0;
         let depletedAge = null;
         let assetAtRetire = balance;
@@ -913,10 +961,13 @@
           for (let m = 0; m < 12; m++) {
             balance = balance * (1 + rateM);
 
-            if (isInvesting) {
-              balance += params.monthlyInvest;
-              principal += params.monthlyInvest;
-              yearInvest += params.monthlyInvest;
+            if (isInvesting && addedContribTotal < NISA_LIMIT) {
+              const remainQuota = NISA_LIMIT - addedContribTotal;
+              const actualInvest = Math.min(params.monthlyInvest, remainQuota);
+              balance += actualInvest;
+              principal += actualInvest;
+              addedContribTotal += actualInvest;
+              yearInvest += actualInvest;
             }
 
             if (isWithdrawing && balance > 0) {
@@ -1012,10 +1063,22 @@
         $('decRateVal').textContent = state.decRate.toFixed(1) + '%';
         $('inflationRateVal').textContent = state.inflationRate.toFixed(1) + '% / 年';
 
+        const NISA_LIMIT = 1800;
         const addedPrincipal = state.monthlyInvest * 12 * state.investYears;
-        $('nisaTotalText').textContent = formatYenMan(addedPrincipal);
-        const pct = Math.min(100, (addedPrincipal / 1800) * 100);
+        const isOver = addedPrincipal > NISA_LIMIT;
+        const meterBox = $('nisaMeterBox');
+        const meterHead = $('nisaMeterHead');
+        meterBox.classList.toggle('over-limit', isOver);
+        meterHead.style.color = isOver ? '#be123c' : '#0369a1';
+        $('nisaTotalText').textContent = formatYenMan(addedPrincipal) + (isOver ? '（上限超過）' : ' / 1,800万円');
+        const pct = Math.min(100, (addedPrincipal / NISA_LIMIT) * 100);
         $('nisaBarFill').style.width = pct + '%';
+        if (isOver) {
+          const overAmt = addedPrincipal - NISA_LIMIT;
+          $('nisaWarnText').textContent =
+            '⚠️ 新NISAの生涯投資枠（1,800万円）を ' + formatYenMan(overAmt) +
+            ' 超える設定はできません（グラフは1,800万円到達時点で積立を自動停止して試算しています）。';
+        }
       }
 
       // =====================================================
@@ -1399,6 +1462,16 @@
           syncInputsFromState();
           updateAll();
           showToast('初期値にリセットしました');
+        });
+
+        $('nisaAutoFixBtn').addEventListener('click', () => {
+          if (state.monthlyInvest > 0) {
+            const maxYears = Math.max(1, Math.floor(1800 / (state.monthlyInvest * 12)));
+            state.investYears = Math.min(35, maxYears);
+            syncInputsFromState();
+            updateAll();
+            showToast('✨ 新NISA枠（1,800万円以内）に自動調整しました');
+          }
         });
 
         $('csvExportBtn').addEventListener('click', exportCsv);
