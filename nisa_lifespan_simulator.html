@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>新NISA＆資産取り崩し「リアル寿命」シミュレーター｜AI実践ツール研究所</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #0f766e;
+      --warn: #d97706;
+      --danger: #e11d48;
+      --success: #16a34a;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 32px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0369a1 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 4.5vw, 26px);
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .app-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* Preset Bar */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .preset-btn {
+      border: 1.5px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: #f0f9ff;
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .main-grid {
+        grid-template-columns: 370px 1fr;
+        gap: 20px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    /* Input controls */
+    .control-group {
+      margin-bottom: 13px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .control-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .range-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Segmented toggle */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+
+    .nisa-meter {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .nisa-bar-bg {
+      height: 8px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .nisa-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #0284c7);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-color: #7dd3fc;
+    }
+
+    .kpi-card.danger {
+      background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+      border-color: #fda4af;
+    }
+
+    .kpi-card.safe {
+      background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #86efac;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: clamp(18px, 3.6vw, 22px);
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    /* Chart Card */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
+
+    @media (max-width: 500px) {
+      .chart-wrap {
+        height: 245px;
+      }
+    }
+
+    #assetChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      display: none;
+      z-index: 20;
+      min-width: 165px;
+    }
+
+    /* Insight Box */
+    .insight-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #78350f;
+    }
+
+    .insight-box strong {
+      color: #92400e;
+    }
+
+    /* Table */
+    .table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      border: 1.5px solid #cbd5e1;
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .action-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .table-scroll {
+      max-height: 290px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      min-width: 480px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      font-weight: 800;
+      text-align: right;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th:first-child,
+    tbody td:first-child {
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+
+    tbody tr.phase-dec {
+      background: #fffbeb;
+    }
+
+    tbody tr.depleted {
+      background: #fff1f2;
+      color: #be123c;
+      font-weight: 700;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .phase-tag.acc {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .phase-tag.dec {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <span class="brand-badge">🧪 AI実践ツール研究所</span>
+        <span class="privacy-badge">🔒 完全ブラウザ完結・データ外部送信ゼロ</span>
+      </div>
+      <h1>新NISA＆資産取り崩し「リアル寿命」シミュレーター</h1>
+      <p>「いくら貯まるか」だけでなく、「毎月いくら使いながら何歳まで持つか（インフレ考慮）」をスライダーで直感試算できます。</p>
+    </header>
+
+    <!-- Presets -->
+    <div class="preset-bar">
+      <span class="preset-label">⚡ かんたんプリセット：</span>
+      <button type="button" class="preset-btn active" data-preset="nisa">🚀 新NISA満額ペース</button>
+      <button type="button" class="preset-btn" data-preset="steady">🔰 コツコツ堅実</button>
+      <button type="button" class="preset-btn" data-preset="fire">🛡️ セミリタイア試算</button>
+      <button type="button" class="preset-btn" id="resetBtn">↺ 初期値に戻す</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left: Input Panel -->
+      <section class="card" aria-label="シミュレーション条件">
+        <h2 class="card-title">1. 積立フェーズ（ふやす時期）</h2>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="currentAge">現在の年齢</label>
+            <span class="control-val" id="currentAgeVal">40歳</span>
+          </div>
+          <input type="range" id="currentAge" min="20" max="70" step="1" value="40" />
+          <div class="range-hints"><span>20歳</span><span>70歳</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="initialAsset">現在の投資資産</label>
+            <span class="control-val" id="initialAssetVal">300万円</span>
+          </div>
+          <input type="range" id="initialAsset" min="0" max="5000" step="50" value="300" />
+          <div class="range-hints"><span>0万円</span><span>5,000万円</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="monthlyInvest">毎月の積立額</label>
+            <span class="control-val" id="monthlyInvestVal">15万円</span>
+          </div>
+          <input type="range" id="monthlyInvest" min="0" max="30" step="1" value="15" />
+          <div class="range-hints"><span>0万円</span><span>30万円（新NISA上限）</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="investYears">積立する年数</label>
+            <span class="control-val" id="investYearsVal">10年間（50歳まで）</span>
+          </div>
+          <input type="range" id="investYears" min="1" max="35" step="1" value="10" />
+          <div class="range-hints"><span>1年</span><span>35年</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="accRate">積立期の想定年利</label>
+            <span class="control-val" id="accRateVal">5.0%</span>
+          </div>
+          <input type="range" id="accRate" min="0" max="10" step="0.5" value="5.0" />
+          <div class="range-hints"><span>0%</span><span>5%</span><span>10%</span></div>
+        </div>
+
+        <div class="nisa-meter">
+          <div style="display:flex; justify-content:space-between; font-weight:800; color:#0369a1;">
+            <span>累計積立元本（新NISA枠 1,800万円目安）</span>
+            <span id="nisaTotalText">1,800万円</span>
+          </div>
+          <div class="nisa-bar-bg">
+            <div class="nisa-bar-fill" id="nisaBarFill" style="width:100%;"></div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <h2 class="card-title">2. 取り崩しフェーズ（つかう時期）</h2>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="retireAge">取り崩し開始年齢</label>
+            <span class="control-val" id="retireAgeVal">60歳</span>
+          </div>
+          <input type="range" id="retireAge" min="35" max="80" step="1" value="60" />
+          <div class="range-hints"><span>35歳</span><span>積立終了後は据置運用</span><span>80歳</span></div>
+        </div>
+
+        <div class="seg-control" role="tablist" aria-label="取り崩し方式">
+          <button type="button" class="seg-btn active" id="modeFixedBtn">定額取り崩し（毎月◯万円）</button>
+          <button type="button" class="seg-btn" id="modeRateBtn">定率取り崩し（年◯%）</button>
+        </div>
+
+        <div class="control-group" id="fixedWithdrawGroup">
+          <div class="control-head">
+            <label class="control-label" for="monthlyWithdraw">毎月の取り崩し額（現在の価値）</label>
+            <span class="control-val" id="monthlyWithdrawVal">18万円 / 月</span>
+          </div>
+          <input type="range" id="monthlyWithdraw" min="3" max="50" step="1" value="18" />
+          <div class="range-hints"><span>3万円</span><span>50万円</span></div>
+        </div>
+
+        <div class="control-group" id="rateWithdrawGroup" style="display:none;">
+          <div class="control-head">
+            <label class="control-label" for="withdrawRate">毎年の取り崩し率（4%ルール等）</label>
+            <span class="control-val" id="withdrawRateVal">4.0% / 年</span>
+          </div>
+          <input type="range" id="withdrawRate" min="1" max="10" step="0.5" value="4.0" />
+          <div class="range-hints"><span>1%</span><span>4%</span><span>10%</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="decRate">取り崩し期の想定年利</label>
+            <span class="control-val" id="decRateVal">3.0%</span>
+          </div>
+          <input type="range" id="decRate" min="0" max="8" step="0.5" value="3.0" />
+          <div class="range-hints"><span>0%（現金化）</span><span>3%（守り運用）</span><span>8%</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label class="control-label" for="inflationRate">インフレ率（物価上昇）</label>
+            <span class="control-val" id="inflationRateVal">1.5% / 年</span>
+          </div>
+          <input type="range" id="inflationRate" min="0" max="3.5" step="0.5" value="1.5" />
+          <div class="range-hints"><span>0%（考慮なし）</span><span>2%</span><span>3.5%</span></div>
+        </div>
+      </section>
+
+      <!-- Right: Results & Chart -->
+      <section style="display:flex; flex-direction:column; gap:16px;">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card highlight" id="kpiLifespanCard">
+            <div class="kpi-label">⏳ 資産のリアル寿命</div>
+            <div class="kpi-value" id="kpiLifespanVal">100歳まで安心</div>
+            <div class="kpi-sub" id="kpiLifespanSub">インフレ考慮後も枯渇せず</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">🏔 取り崩し開始時の資産</div>
+            <div class="kpi-value" id="kpiPeakVal">4,200万円</div>
+            <div class="kpi-sub" id="kpiPeakSub">元本合計：2,100万円</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">💰 累計取り崩し総額</div>
+            <div class="kpi-value" id="kpiTotalDrawVal">6,500万円</div>
+            <div class="kpi-sub" id="kpiTotalDrawSub">100歳までの受取合計</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">🎯 100歳時点の残高</div>
+            <div class="kpi-value" id="kpiEndVal">1,200万円</div>
+            <div class="kpi-sub" id="kpiEndSub">名目ベース残高</div>
+          </div>
+        </div>
+
+        <!-- Chart Card -->
+        <div class="card">
+          <h2 class="card-title">
+            <span>📈 資産推移グラフ（タップ・ホバーで詳細表示）</span>
+          </h2>
+          <div class="chart-wrap">
+            <canvas id="assetChart"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span>資産残高（インフレ考慮・リアル）</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#94a3b8;"></span>インフレ0%時の残高（比較用）</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>積立元本累計</span>
+          </div>
+          <div class="insight-box" id="insightBox">
+            試算結果を分析中...
+          </div>
+        </div>
+
+        <!-- Yearly Table Card -->
+        <div class="card">
+          <div class="table-tools">
+            <h2 class="card-title" style="margin:0;">📋 年齢別シミュレーション表</h2>
+            <button type="button" class="action-btn" id="csvExportBtn">📥 CSVで保存（Excel対応）</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>年齢</th>
+                  <th>年間積立</th>
+                  <th>月間受取(目安)</th>
+                  <th>実質価値ベース</th>
+                  <th>資産残高</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>
+        <strong>🔒 プライバシー＆動作環境：</strong>
+        入力した数値はお使いのブラウザ内（端末内）だけで計算・自動保存され、外部サーバーへ送信されることは一切ありません。最新版の Chrome / Safari / Edge（スマホ・タブレット・Windows/Mac PC）で動作します。
+      </div>
+      <div>
+        <strong>⚠️ ご注意：</strong>
+        本ツールは将来の運用成果や税制を保証するものではなく、税金（新NISA枠超過分への課税等）や手数料は簡略化しています。投資判断はご自身の責任で行ってください。
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://note.com/joshtechsup" target="_blank" rel="noopener noreferrer">
+          🧪 AI実践ツール研究所（note）で他のツールを見る
+        </a>
+        <a class="footer-link" href="https://note.com/me_games" target="_blank" rel="noopener noreferrer" style="background:#0f766e;">
+          🎮 別館：広告なし子ども向け知育ゲーム（めーゲームズ）
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      const PRESETS = {
+        nisa: {
+          currentAge: 40, initialAsset: 300, monthlyInvest: 15, investYears: 10,
+          accRate: 5.0, retireAge: 60, mode: 'fixed', monthlyWithdraw: 18,
+          withdrawRate: 4.0, decRate: 3.0, inflationRate: 1.5
+        },
+        steady: {
+          currentAge: 35, initialAsset: 100, monthlyInvest: 5, investYears: 25,
+          accRate: 4.0, retireAge: 65, mode: 'fixed', monthlyWithdraw: 12,
+          withdrawRate: 4.0, decRate: 2.5, inflationRate: 1.0
+        },
+        fire: {
+          currentAge: 38, initialAsset: 1000, monthlyInvest: 15, investYears: 12,
+          accRate: 5.0, retireAge: 50, mode: 'rate', monthlyWithdraw: 20,
+          withdrawRate: 4.0, decRate: 4.0, inflationRate: 2.0
+        }
+      };
+
+      const state = Object.assign({}, PRESETS.nisa);
+      let latestSim = null;
+      let hoverIndex = -1;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem('joshtechsup_nisa_sim_v1', JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem('joshtechsup_nisa_sim_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            Object.keys(PRESETS.nisa).forEach((k) => {
+              if (parsed[k] !== undefined) state[k] = parsed[k];
+            });
+          }
+        } catch (e) {}
+      }
+
+      function formatYenMan(man) {
+        const v = Math.round(man);
+        if (Math.abs(v) >= 10000) {
+          const oku = (v / 10000).toFixed(2).replace(/\.00$/, '');
+          return oku + '億円';
+        }
+        return v.toLocaleString('ja-JP') + '万円';
+      }
+
+      // =====================================================
+      // Simulation Engine (Monthly compounding, up to age 100)
+      // =====================================================
+      function runSimulation(params, overrideInflation) {
+        const maxAge = 100;
+        const startAge = params.currentAge;
+        const investEndAge = Math.min(maxAge, startAge + params.investYears);
+        const retireAge = Math.max(startAge + 1, params.retireAge);
+        const inf = overrideInflation !== undefined ? overrideInflation : params.inflationRate;
+
+        const rAccMonthly = (params.accRate / 100) / 12;
+        const rDecMonthly = (params.decRate / 100) / 12;
+
+        let balance = params.initialAsset;
+        let principal = params.initialAsset;
+        let totalWithdrawn = 0;
+        let depletedAge = null;
+        let assetAtRetire = balance;
+
+        const rows = [];
+
+        rows.push({
+          age: startAge,
+          phase: 'acc',
+          yearInvest: 0,
+          monthlyDrawNominal: 0,
+          monthlyDrawReal: 0,
+          principal: principal,
+          balance: balance
+        });
+
+        for (let age = startAge + 1; age <= maxAge; age++) {
+          const yearsFromNow = age - startAge;
+          const isInvesting = age <= investEndAge;
+          const isWithdrawing = age > retireAge;
+          const phase = isWithdrawing ? 'dec' : 'acc';
+          const rateM = isWithdrawing ? rDecMonthly : rAccMonthly;
+
+          let yearInvest = 0;
+          let yearDraw = 0;
+
+          // If rate withdrawal, determine annual amount at start of year
+          const annualRateDraw = (params.mode === 'rate' && isWithdrawing)
+            ? (balance * (params.withdrawRate / 100))
+            : 0;
+
+          // Inflation factor from startAge to this age
+          const infFactor = Math.pow(1 + inf / 100, yearsFromNow);
+
+          for (let m = 0; m < 12; m++) {
+            balance = balance * (1 + rateM);
+
+            if (isInvesting) {
+              balance += params.monthlyInvest;
+              principal += params.monthlyInvest;
+              yearInvest += params.monthlyInvest;
+            }
+
+            if (isWithdrawing && balance > 0) {
+              let draw = 0;
+              if (params.mode === 'fixed') {
+                // Keep real purchasing power by scaling nominal withdrawal by inflation
+                draw = params.monthlyWithdraw * infFactor;
+              } else {
+                draw = annualRateDraw / 12;
+              }
+
+              if (balance >= draw) {
+                balance -= draw;
+                yearDraw += draw;
+                totalWithdrawn += draw;
+              } else {
+                yearDraw += balance;
+                totalWithdrawn += balance;
+                balance = 0;
+                if (depletedAge === null) depletedAge = age;
+              }
+            }
+          }
+
+          if (age === retireAge) {
+            assetAtRetire = balance;
+          }
+
+          if (isWithdrawing && balance <= 0.01 && depletedAge === null) {
+            balance = 0;
+            depletedAge = age;
+          }
+
+          const monthlyDrawNominal = yearDraw / 12;
+          const monthlyDrawReal = infFactor > 0 ? (monthlyDrawNominal / infFactor) : monthlyDrawNominal;
+
+          rows.push({
+            age,
+            phase,
+            yearInvest,
+            monthlyDrawNominal,
+            monthlyDrawReal,
+            principal,
+            balance
+          });
+        }
+
+        if (retireAge <= startAge) {
+          assetAtRetire = params.initialAsset;
+        }
+
+        return {
+          rows,
+          depletedAge,
+          assetAtRetire,
+          totalPrincipal: principal,
+          totalWithdrawn,
+          endBalance: rows[rows.length - 1].balance
+        };
+      }
+
+      // =====================================================
+      // Sync UI Inputs
+      // =====================================================
+      function syncInputsFromState() {
+        $('currentAge').value = state.currentAge;
+        $('initialAsset').value = state.initialAsset;
+        $('monthlyInvest').value = state.monthlyInvest;
+        $('investYears').value = state.investYears;
+        $('accRate').value = state.accRate;
+        $('retireAge').value = state.retireAge;
+        $('monthlyWithdraw').value = state.monthlyWithdraw;
+        $('withdrawRate').value = state.withdrawRate;
+        $('decRate').value = state.decRate;
+        $('inflationRate').value = state.inflationRate;
+
+        $('modeFixedBtn').classList.toggle('active', state.mode === 'fixed');
+        $('modeRateBtn').classList.toggle('active', state.mode === 'rate');
+        $('fixedWithdrawGroup').style.display = state.mode === 'fixed' ? 'block' : 'none';
+        $('rateWithdrawGroup').style.display = state.mode === 'rate' ? 'block' : 'none';
+      }
+
+      function updateLabels() {
+        const investEnd = Math.min(100, state.currentAge + state.investYears);
+        $('currentAgeVal').textContent = state.currentAge + '歳';
+        $('initialAssetVal').textContent = formatYenMan(state.initialAsset);
+        $('monthlyInvestVal').textContent = state.monthlyInvest + '万円';
+        $('investYearsVal').textContent = state.investYears + '年間（' + investEnd + '歳まで）';
+        $('accRateVal').textContent = state.accRate.toFixed(1) + '%';
+        $('retireAgeVal').textContent = state.retireAge + '歳から';
+        $('monthlyWithdrawVal').textContent = state.monthlyWithdraw + '万円 / 月';
+        $('withdrawRateVal').textContent = state.withdrawRate.toFixed(1) + '% / 年';
+        $('decRateVal').textContent = state.decRate.toFixed(1) + '%';
+        $('inflationRateVal').textContent = state.inflationRate.toFixed(1) + '% / 年';
+
+        const addedPrincipal = state.monthlyInvest * 12 * state.investYears;
+        $('nisaTotalText').textContent = formatYenMan(addedPrincipal);
+        const pct = Math.min(100, (addedPrincipal / 1800) * 100);
+        $('nisaBarFill').style.width = pct + '%';
+      }
+
+      // =====================================================
+      // Render Results, Insights, Table & Canvas Chart
+      // =====================================================
+      function updateAll() {
+        // Guard: retireAge must be > currentAge
+        if (state.retireAge <= state.currentAge) {
+          state.retireAge = Math.min(80, state.currentAge + 1);
+          $('retireAge').value = state.retireAge;
+        }
+
+        updateLabels();
+        const simReal = runSimulation(state);
+        const simNoInf = runSimulation(state, 0);
+        latestSim = { real: simReal, noInf: simNoInf };
+
+        // KPI 1: Lifespan
+        const lifeCard = $('kpiLifespanCard');
+        lifeCard.classList.remove('highlight', 'safe', 'danger');
+        if (simReal.depletedAge === null) {
+          lifeCard.classList.add('safe');
+          $('kpiLifespanVal').textContent = '100歳まで安心';
+          $('kpiLifespanSub').textContent = state.inflationRate > 0
+            ? 'インフレ' + state.inflationRate.toFixed(1) + '%考慮でも枯渇せず'
+            : '100歳時点で資産が残ります';
+        } else {
+          lifeCard.classList.add(simReal.depletedAge < 85 ? 'danger' : 'highlight');
+          $('kpiLifespanVal').textContent = simReal.depletedAge + '歳で枯渇';
+          $('kpiLifespanSub').textContent = (simReal.depletedAge - state.retireAge) + '年間 取り崩し可能';
+        }
+
+        // KPI 2: Asset at retire
+        $('kpiPeakVal').textContent = formatYenMan(simReal.assetAtRetire);
+        $('kpiPeakSub').textContent = state.retireAge + '歳時点（元本 ' + formatYenMan(simReal.totalPrincipal) + '）';
+
+        // KPI 3: Total Withdrawn
+        $('kpiTotalDrawVal').textContent = formatYenMan(simReal.totalWithdrawn);
+        $('kpiTotalDrawSub').textContent = state.mode === 'fixed'
+          ? '実質 月' + state.monthlyWithdraw + '万円ペース'
+          : '毎年 残高の' + state.withdrawRate.toFixed(1) + '%を受取';
+
+        // KPI 4: End Balance
+        $('kpiEndVal').textContent = formatYenMan(simReal.endBalance);
+        $('kpiEndSub').textContent = '100歳時点の残高';
+
+        // Insight text
+        const insightEl = $('insightBox');
+        if (state.mode === 'fixed') {
+          if (simReal.depletedAge !== null && simNoInf.depletedAge === null) {
+            insightEl.innerHTML = '💡 <strong>インフレの影響に注意：</strong>物価上昇0%なら100歳まで持ちますが、年' +
+              state.inflationRate.toFixed(1) + '%のインフレを考慮すると<strong>' + simReal.depletedAge +
+              '歳で枯渇</strong>します。取り崩し期の運用利回りを上げるか、毎月の取り崩し額を少し抑えると寿命が大きく伸びます。';
+          } else if (simReal.depletedAge !== null && simNoInf.depletedAge !== null && simReal.depletedAge < simNoInf.depletedAge) {
+            const diff = simNoInf.depletedAge - simReal.depletedAge;
+            insightEl.innerHTML = '💡 <strong>リアル寿命の差：</strong>年' + state.inflationRate.toFixed(1) +
+              '%のインフレにより、資産寿命が<strong>' + diff + '年短く</strong>なっています（' +
+              simNoInf.depletedAge + '歳 → ' + simReal.depletedAge + '歳）。';
+          } else if (simReal.depletedAge === null) {
+            insightEl.innerHTML = '✨ <strong>ゆとりある設計です：</strong>年' + state.inflationRate.toFixed(1) +
+              '%のインフレを見込んでも100歳まで資産が尽きず、<strong>' + formatYenMan(simReal.endBalance) +
+              '</strong>が残る見込みです。取り崩し開始を早めたり、毎月の受取額を増やす余地もあります。';
+          } else {
+            insightEl.innerHTML = '📌 <strong>見直しのヒント：</strong>' + simReal.depletedAge +
+              '歳で枯渇する試算です。取り崩し開始を2〜3年遅らせるか、毎月の取り崩し額を2万円下げてグラフの変化を比べてみてください。';
+          }
+        } else {
+          const firstDecRow = simReal.rows.find((r) => r.phase === 'dec');
+          const firstMonthly = firstDecRow ? Math.round(firstDecRow.monthlyDrawReal) : 0;
+          insightEl.innerHTML = '💡 <strong>定率取り崩し（年' + state.withdrawRate.toFixed(1) +
+            '%）の特徴：</strong>残高に応じて受取額が自動調整されるため、資産がゼロになりにくいのが強みです。' +
+            state.retireAge + '歳時点の実質受取目安は<strong>月約' + firstMonthly + '万円</strong>です。';
+        }
+
+        // Render Table
+        const tbody = $('tableBody');
+        let html = '';
+        simReal.rows.forEach((r) => {
+          const isDepleted = r.phase === 'dec' && r.balance <= 0.01;
+          const trClass = isDepleted ? 'depleted' : (r.phase === 'dec' ? 'phase-dec' : '');
+          const tag = r.phase === 'dec'
+            ? '<span class="phase-tag dec">受取</span>'
+            : (r.yearInvest > 0 ? '<span class="phase-tag acc">積立</span>' : '');
+          html += '<tr class="' + trClass + '">' +
+            '<td>' + r.age + '歳' + tag + '</td>' +
+            '<td>' + (r.yearInvest > 0 ? formatYenMan(r.yearInvest) : '—') + '</td>' +
+            '<td>' + (r.monthlyDrawNominal > 0 ? Math.round(r.monthlyDrawNominal).toLocaleString('ja-JP') + '万円' : '—') + '</td>' +
+            '<td>' + (r.monthlyDrawReal > 0 ? Math.round(r.monthlyDrawReal).toLocaleString('ja-JP') + '万円' : '—') + '</td>' +
+            '<td><strong>' + formatYenMan(r.balance) + '</strong></td>' +
+            '</tr>';
+        });
+        tbody.innerHTML = html;
+
+        drawChart();
+        saveLocal();
+      }
+
+      // =====================================================
+      // Custom High-DPI Canvas Chart (Zero external deps!)
+      // =====================================================
+      function drawChart() {
+        if (!latestSim) return;
+        const canvas = $('assetChart');
+        const wrap = canvas.parentElement;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const realRows = latestSim.real.rows;
+        const noInfRows = latestSim.noInf.rows;
+        const n = realRows.length;
+        if (n < 2) return;
+
+        const padL = 56;
+        const padR = 16;
+        const padT = 18;
+        const padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        let maxVal = 500;
+        for (let i = 0; i < n; i++) {
+          maxVal = Math.max(maxVal, realRows[i].balance, noInfRows[i].balance, realRows[i].principal);
+        }
+        // Nice upper bound
+        const step = maxVal > 10000 ? 2500 : (maxVal > 4000 ? 1000 : (maxVal > 1500 ? 500 : 200));
+        maxVal = Math.ceil(maxVal / step) * step;
+
+        const xOf = (i) => padL + (i / (n - 1)) * plotW;
+        const yOf = (val) => padT + plotH - (Math.max(0, val) / maxVal) * plotH;
+
+        // Horizontal grid lines
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        const gridLines = 4;
+        for (let g = 0; g <= gridLines; g++) {
+          const val = (maxVal / gridLines) * g;
+          const y = yOf(val);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          const label = val >= 10000 ? (val / 10000).toFixed(1) + '億' : Math.round(val) + '万';
+          ctx.fillText(label, padL - 6, y);
+        }
+
+        // Vertical retire age line
+        const retireIdx = realRows.findIndex((r) => r.age === state.retireAge);
+        if (retireIdx > 0) {
+          const rx = xOf(retireIdx);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(rx, padT);
+          ctx.lineTo(rx, padT + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#b45309';
+          ctx.font = '800 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('受取開始(' + state.retireAge + '歳)', Math.min(w - 44, Math.max(padL + 36, rx)), padT - 7);
+        }
+
+        // X axis labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const xTicks = 5;
+        for (let t = 0; t <= xTicks; t++) {
+          const idx = Math.round((t / xTicks) * (n - 1));
+          ctx.fillText(realRows[idx].age + '歳', xOf(idx), padT + plotH + 8);
+        }
+
+        // 1. Comparison line (Inflation 0%)
+        if (state.inflationRate > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          noInfRows.forEach((r, i) => {
+            const x = xOf(i);
+            const y = yOf(r.balance);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Principal line
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        realRows.forEach((r, i) => {
+          const x = xOf(i);
+          const y = yOf(r.principal);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // 3. Main Real Balance Area + Line
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, 'rgba(2, 132, 199, 0.28)');
+        grad.addColorStop(1, 'rgba(2, 132, 199, 0.02)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        realRows.forEach((r, i) => {
+          const x = xOf(i);
+          const y = yOf(r.balance);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xOf(n - 1), padT + plotH);
+        ctx.lineTo(xOf(0), padT + plotH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        realRows.forEach((r, i) => {
+          const x = xOf(i);
+          const y = yOf(r.balance);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Hover indicator
+        if (hoverIndex >= 0 && hoverIndex < n) {
+          const hx = xOf(hoverIndex);
+          const hy = yOf(realRows[hoverIndex].balance);
+          ctx.save();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#0284c7';
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      function handleChartPointer(clientX) {
+        if (!latestSim) return;
+        const canvas = $('assetChart');
+        const rect = canvas.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        const padL = 56;
+        const padR = 16;
+        const plotW = rect.width - padL - padR;
+        if (plotW <= 0) return;
+
+        const n = latestSim.real.rows.length;
+        const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+        const idx = Math.round(ratio * (n - 1));
+        hoverIndex = idx;
+        drawChart();
+
+        const r = latestSim.real.rows[idx];
+        const tip = $('chartTooltip');
+        tip.style.display = 'block';
+        tip.innerHTML =
+          '<div style="font-weight:900; color:#7dd3fc; margin-bottom:2px;">' + r.age + '歳（' +
+          (r.phase === 'dec' ? '取り崩し期' : '積立・据置期') + '）</div>' +
+          '<div>資産残高：<strong>' + formatYenMan(r.balance) + '</strong></div>' +
+          '<div>累計元本：' + formatYenMan(r.principal) + '</div>' +
+          (r.monthlyDrawNominal > 0
+            ? '<div>月間受取：' + Math.round(r.monthlyDrawNominal) + '万円（実質' + Math.round(r.monthlyDrawReal) + '万円）</div>'
+            : '');
+
+        const tipW = 175;
+        let leftPos = relX + 12;
+        if (leftPos + tipW > rect.width) leftPos = Math.max(8, relX - tipW - 12);
+        tip.style.left = leftPos + 'px';
+        tip.style.top = '16px';
+      }
+
+      function exportCsv() {
+        if (!latestSim) return;
+        const header = ['年齢', 'フェーズ', '年間積立(万円)', '月間受取名目(万円)', '月間受取実質(万円)', '累計元本(万円)', '資産残高(万円)'];
+        const lines = [header.join(',')];
+        latestSim.real.rows.forEach((r) => {
+          lines.push([
+            r.age,
+            r.phase === 'dec' ? '取り崩し' : '積立・据置',
+            Math.round(r.yearInvest),
+            Math.round(r.monthlyDrawNominal),
+            Math.round(r.monthlyDrawReal),
+            Math.round(r.principal),
+            Math.round(r.balance)
+          ].join(','));
+        });
+        const bom = '\uFEFF';
+        const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nisa_lifespan_simulation.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('📥 CSVファイルをダウンロードしました');
+      }
+
+      // =====================================================
+      // Init & Event Listeners
+      // =====================================================
+      function init() {
+        loadLocal();
+        syncInputsFromState();
+
+        const rangeIds = [
+          'currentAge', 'initialAsset', 'monthlyInvest', 'investYears',
+          'accRate', 'retireAge', 'monthlyWithdraw', 'withdrawRate',
+          'decRate', 'inflationRate'
+        ];
+
+        rangeIds.forEach((id) => {
+          $(id).addEventListener('input', (e) => {
+            state[id] = Number(e.target.value);
+            document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.remove('active'));
+            updateAll();
+          });
+        });
+
+        $('modeFixedBtn').addEventListener('click', () => {
+          state.mode = 'fixed';
+          syncInputsFromState();
+          updateAll();
+        });
+
+        $('modeRateBtn').addEventListener('click', () => {
+          state.mode = 'rate';
+          syncInputsFromState();
+          updateAll();
+        });
+
+        document.querySelectorAll('.preset-btn[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset;
+            Object.assign(state, PRESETS[key]);
+            document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+            syncInputsFromState();
+            updateAll();
+            showToast('プリセットを適用しました');
+          });
+        });
+
+        $('resetBtn').addEventListener('click', () => {
+          Object.assign(state, PRESETS.nisa);
+          document.querySelectorAll('.preset-btn[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === 'nisa'));
+          syncInputsFromState();
+          updateAll();
+          showToast('初期値にリセットしました');
+        });
+
+        $('csvExportBtn').addEventListener('click', exportCsv);
+
+        // Chart interaction
+        const canvas = $('assetChart');
+        canvas.addEventListener('mousemove', (e) => handleChartPointer(e.clientX));
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('mouseleave', () => {
+          hoverIndex = -1;
+          $('chartTooltip').style.display = 'none';
+          drawChart();
+        });
+
+        window.addEventListener('resize', drawChart);
+        updateAll();
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
