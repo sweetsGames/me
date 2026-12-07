@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>サブスク＆固定費「年間いくら？」見える化ボード｜AI実践ツール研究所</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --warn: #d97706;
+      --danger: #e11d48;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 32px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ccfbf1;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: clamp(20px, 4.5vw, 26px);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .app-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 700px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-color: #5eead4;
+    }
+
+    .kpi-card.invest {
+      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fcd34d;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: clamp(18px, 3.6vw, 23px);
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .main-grid {
+        grid-template-columns: 400px 1fr;
+        gap: 20px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .add-btn {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #115e59;
+      transition: transform 0.1s ease;
+    }
+
+    .add-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #115e59;
+    }
+
+    /* Quick add chips */
+    .quick-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    /* List items */
+    .list-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mini-btn {
+      border: 1.5px solid #cbd5e1;
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .sub-item.paused {
+      opacity: 0.55;
+      background: #f8fafc;
+      border-style: dashed;
+    }
+
+    .sub-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sub-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sub-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sub-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-item.paused .sub-name {
+      text-decoration: line-through;
+    }
+
+    .sub-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .cat-pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sub-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sub-amounts {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-monthly {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .sub-yearly {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .del-btn {
+      border: none;
+      background: #fee2e2;
+      color: #be123c;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Charts */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 650px) {
+      .charts-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-box {
+      position: relative;
+      height: 230px;
+      width: 100%;
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Savings Banner */
+    .savings-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #065f46;
+      display: none;
+    }
+
+    .savings-banner.show {
+      display: block;
+    }
+
+    /* Rate slider */
+    .rate-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .rate-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--warn);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <span class="brand-badge">🧪 AI実践ツール研究所</span>
+        <span class="privacy-badge">🔒 完全ブラウザ完結・データ外部送信ゼロ</span>
+      </div>
+      <h1>サブスク＆固定費「年間いくら？」見える化ボード</h1>
+      <p>毎月の小さな固定費が「年間」「10年」、そして「年利5%で運用していたらいくらになるか」を一目で可視化します。</p>
+    </header>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">📅 毎月の合計（契約中）</div>
+        <div class="kpi-value" id="kpiMonthly">0円</div>
+        <div class="kpi-sub" id="kpiActiveCount">0件を契約中</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🗓️ 年間の合計</div>
+        <div class="kpi-value" id="kpiYearly">0円</div>
+        <div class="kpi-sub">1日あたり <span id="kpiDaily">0円</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">⏳ 10年間の支払総額</div>
+        <div class="kpi-value" id="kpi10Yr">0万円</div>
+        <div class="kpi-sub">そのまま払い続けた場合</div>
+      </div>
+      <div class="kpi-card invest">
+        <div class="kpi-label">🌱 10年運用していたら</div>
+        <div class="kpi-value" id="kpiInvest10Yr">0万円</div>
+        <div class="kpi-sub" id="kpiInvestSub">想定年利 5.0% 複利試算</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left: Add Form & Quick Presets -->
+      <section class="card">
+        <h2 class="card-title">➕ サブスク・固定費を追加</h2>
+        <form id="addForm">
+          <div class="form-grid">
+            <div class="form-full">
+              <label class="field-label" for="itemName">サービス名</label>
+              <input type="text" id="itemName" placeholder="例：動画配信、ジム、スマホ代" required maxlength="30" />
+            </div>
+            <div>
+              <label class="field-label" for="itemAmount">金額（円）</label>
+              <input type="number" id="itemAmount" placeholder="1490" min="1" max="1000000" required />
+            </div>
+            <div>
+              <label class="field-label" for="itemCycle">支払いサイクル</label>
+              <select id="itemCycle">
+                <option value="monthly">毎月（月額）</option>
+                <option value="yearly">年1回（年額）</option>
+              </select>
+            </div>
+            <div class="form-full">
+              <label class="field-label" for="itemCategory">カテゴリ</label>
+              <select id="itemCategory">
+                <option value="ent">🎬 動画・音楽・エンタメ</option>
+                <option value="ai">🤖 AI・アプリ・クラウド</option>
+                <option value="life">📱 通信・暮らし・配送</option>
+                <option value="health">🏃 ジム・学び・自己投資</option>
+                <option value="other">📦 その他</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="add-btn">ボードに追加する</button>
+        </form>
+
+        <div class="quick-wrap">
+          <div class="quick-title">⚡ よくある項目を1タップ追加（あとで金額変更OK）</div>
+          <div class="quick-chips" id="quickChips">
+            <button type="button" class="quick-chip" data-name="YouTube Premium" data-amt="1280" data-cycle="monthly" data-cat="ent">▶ YouTube (1,280円)</button>
+            <button type="button" class="quick-chip" data-name="Amazonプライム" data-amt="5900" data-cycle="yearly" data-cat="life">📦 アマプラ (年5,900円)</button>
+            <button type="button" class="quick-chip" data-name="生成AI有料プラン" data-amt="3000" data-cycle="monthly" data-cat="ai">🤖 生成AI (3,000円)</button>
+            <button type="button" class="quick-chip" data-name="音楽サブスク" data-amt="1080" data-cycle="monthly" data-cat="ent">🎵 音楽 (1,080円)</button>
+            <button type="button" class="quick-chip" data-name="スマホ通信費" data-amt="2980" data-cycle="monthly" data-cat="life">📱 通信費 (2,980円)</button>
+            <button type="button" class="quick-chip" data-name="ジム・フィットネス" data-amt="7700" data-cycle="monthly" data-cat="health">🏃 ジム (7,700円)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: List & Visualizations -->
+      <section style="display:flex; flex-direction:column; gap:16px;">
+        <!-- Pause / Savings Banner -->
+        <div class="savings-banner" id="savingsBanner"></div>
+
+        <!-- Subscription List -->
+        <div class="card">
+          <div class="list-tools">
+            <h2 class="card-title" style="margin:0;">📋 登録リスト（チェックを外すと解約テスト！）</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="jsonExportBtn" title="設定をJSONファイルで保存">💾 設定保存</button>
+              <button type="button" class="mini-btn" id="jsonImportBtn" title="保存したJSONファイルから復元">📂 設定復元</button>
+              <button type="button" class="mini-btn" id="csvExportBtn">📥 CSV保存</button>
+              <button type="button" class="mini-btn" id="sampleResetBtn">↺ サンプル</button>
+              <button type="button" class="mini-btn danger" id="clearAllBtn">🗑️ 全削除</button>
+              <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" />
+            </div>
+          </div>
+          <div class="sub-list" id="subList"></div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+          <div class="card">
+            <h2 class="card-title">🍩 カテゴリ別・年間コスト内訳</h2>
+            <div class="chart-box">
+              <canvas id="donutChart"></canvas>
+            </div>
+            <div class="cat-legend" id="catLegend"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">🌱 10年後の差（支払総額 vs 投資運用）</h2>
+            <div class="rate-bar">
+              <span>想定年利：<strong id="rateValText" style="color:#b45309;">5.0%</strong></span>
+              <input type="range" id="investRateSlider" min="1" max="8" step="0.5" value="5.0" />
+            </div>
+            <div class="chart-box" style="height:200px;">
+              <canvas id="compareChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="app-footer">
+      <div>
+        <strong>🔒 プライバシー＆動作環境：</strong>
+        入力した金額やサービス名はお使いのブラウザ内（端末内）だけに保存され、外部サーバーへ送信されることは一切ありません。キャッシュ削除対策やスマホ⇔PC間の移行には「💾 設定保存」「📂 設定復元」をご利用ください。最新版の Chrome / Safari / Edge（スマホ・タブレット・Windows/Mac PC）で動作します。
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://note.com/joshtechsup" target="_blank" rel="noopener noreferrer">
+          🧪 AI実践ツール研究所（note）で他のツールを見る
+        </a>
+        <a class="footer-link" href="https://note.com/me_games" target="_blank" rel="noopener noreferrer" style="background:#d97706;">
+          🎮 別館：広告なし子ども向け知育ゲーム（めーゲームズ）
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      const CATEGORIES = {
+        ent: { label: '動画・音楽・エンタメ', color: '#f43f5e' },
+        ai: { label: 'AI・アプリ・クラウド', color: '#0284c7' },
+        life: { label: '通信・暮らし・配送', color: '#0d9488' },
+        health: { label: 'ジム・学び・自己投資', color: '#f59e0b' },
+        other: { label: 'その他', color: '#8b5cf6' }
+      };
+
+      const DEFAULT_ITEMS = [
+        { id: 1, name: '動画配信サブスク', amount: 1490, cycle: 'monthly', category: 'ent', active: true },
+        { id: 2, name: '音楽聴き放題', amount: 1080, cycle: 'monthly', category: 'ent', active: true },
+        { id: 3, name: 'Amazonプライム', amount: 5900, cycle: 'yearly', category: 'life', active: true },
+        { id: 4, name: 'クラウド容量追加', amount: 400, cycle: 'monthly', category: 'ai', active: true }
+      ];
+
+      let items = [];
+      let nextId = 10;
+      let investRate = 5.0;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem('joshtechsup_subsc_board_v1', JSON.stringify({ items, nextId, investRate }));
+        } catch (e) {}
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem('joshtechsup_subsc_board_v1');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p.items)) items = p.items;
+            if (typeof p.nextId === 'number') nextId = p.nextId;
+            if (typeof p.investRate === 'number') investRate = p.investRate;
+            return;
+          }
+        } catch (e) {}
+        items = DEFAULT_ITEMS.map((x) => Object.assign({}, x));
+      }
+
+      function monthlyOf(item) {
+        return item.cycle === 'yearly' ? item.amount / 12 : item.amount;
+      }
+
+      function yearlyOf(item) {
+        return item.cycle === 'yearly' ? item.amount : item.amount * 12;
+      }
+
+      function calcCompound10Yr(monthlyYen, annualPct) {
+        if (monthlyYen <= 0) return 0;
+        const r = (annualPct / 100) / 12;
+        const n = 120; // 10 years
+        if (r === 0) return monthlyYen * n;
+        return monthlyYen * ((Math.pow(1 + r, n) - 1) / r);
+      }
+
+      function fmtMan(yen) {
+        const man = yen / 10000;
+        if (man >= 100) return Math.round(man).toLocaleString('ja-JP') + '万円';
+        return man.toFixed(1).replace(/\.0$/, '') + '万円';
+      }
+
+      function render() {
+        const activeItems = items.filter((i) => i.active);
+        const pausedItems = items.filter((i) => !i.active);
+
+        const activeMonthly = activeItems.reduce((s, i) => s + monthlyOf(i), 0);
+        const activeYearly = activeItems.reduce((s, i) => s + yearlyOf(i), 0);
+        const active10Yr = activeYearly * 10;
+        const invest10Yr = calcCompound10Yr(activeMonthly, investRate);
+
+        $('kpiMonthly').textContent = Math.round(activeMonthly).toLocaleString('ja-JP') + '円';
+        $('kpiActiveCount').textContent = activeItems.length + '件を契約中';
+        $('kpiYearly').textContent = Math.round(activeYearly).toLocaleString('ja-JP') + '円';
+        $('kpiDaily').textContent = Math.round(activeYearly / 365).toLocaleString('ja-JP') + '円';
+        $('kpi10Yr').textContent = fmtMan(active10Yr);
+        $('kpiInvest10Yr').textContent = fmtMan(invest10Yr);
+        $('kpiInvestSub').textContent = '想定年利 ' + investRate.toFixed(1) + '% 複利試算';
+        $('rateValText').textContent = investRate.toFixed(1) + '%';
+
+        // Savings banner if any item unchecked
+        const banner = $('savingsBanner');
+        if (pausedItems.length > 0) {
+          const savedMonthly = pausedItems.reduce((s, i) => s + monthlyOf(i), 0);
+          const savedYearly = pausedItems.reduce((s, i) => s + yearlyOf(i), 0);
+          const savedInvest10Yr = calcCompound10Yr(savedMonthly, investRate);
+          banner.innerHTML = '💡 <strong>見直し効果シミュレーション中：</strong>チェックを外した <strong>' +
+            pausedItems.length + '件</strong> を解約すると、年間 <strong>' +
+            Math.round(savedYearly).toLocaleString('ja-JP') + '円</strong> 節約！10年間・年利' +
+            investRate.toFixed(1) + '%で運用すれば <strong>' + fmtMan(savedInvest10Yr) + '</strong> の資産になります。';
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+
+        // Render List
+        const listEl = $('subList');
+        listEl.innerHTML = '';
+        if (items.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; padding:28px 12px; color:#94a3b8; font-size:13px; font-weight:700;">項目がありません。左のフォームまたはプリセットから追加してください。</div>';
+        } else {
+          items.forEach((item) => {
+            const cat = CATEGORIES[item.category] || CATEGORIES.other;
+            const row = document.createElement('div');
+            row.className = 'sub-item' + (item.active ? '' : ' paused');
+
+            const left = document.createElement('div');
+            left.className = 'sub-left';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'sub-check';
+            cb.checked = item.active;
+            cb.title = 'チェックを外すと解約シミュレーション';
+            cb.addEventListener('change', () => {
+              item.active = cb.checked;
+              saveLocal();
+              render();
+            });
+
+            const info = document.createElement('div');
+            info.className = 'sub-info';
+            const nameEl = document.createElement('div');
+            nameEl.className = 'sub-name';
+            nameEl.textContent = item.name;
+
+            const meta = document.createElement('div');
+            meta.className = 'sub-meta';
+            const catPill = document.createElement('span');
+            catPill.className = 'cat-pill';
+            catPill.style.background = cat.color;
+            catPill.textContent = cat.label;
+            const cycleSpan = document.createElement('span');
+            cycleSpan.textContent = item.cycle === 'yearly'
+              ? '年払い ' + item.amount.toLocaleString('ja-JP') + '円'
+              : '月払い';
+            meta.appendChild(catPill);
+            meta.appendChild(cycleSpan);
+
+            info.appendChild(nameEl);
+            info.appendChild(meta);
+            left.appendChild(cb);
+            left.appendChild(info);
+
+            const right = document.createElement('div');
+            right.className = 'sub-right';
+            const amts = document.createElement('div');
+            amts.className = 'sub-amounts';
+            amts.innerHTML = '<div class="sub-monthly">月 ' + Math.round(monthlyOf(item)).toLocaleString('ja-JP') + '円</div>' +
+              '<div class="sub-yearly">年 ' + Math.round(yearlyOf(item)).toLocaleString('ja-JP') + '円</div>';
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'del-btn';
+            delBtn.textContent = '×';
+            delBtn.title = '削除';
+            delBtn.addEventListener('click', () => {
+              items = items.filter((x) => x.id !== item.id);
+              saveLocal();
+              render();
+              showToast('削除しました');
+            });
+
+            right.appendChild(amts);
+            right.appendChild(delBtn);
+            row.appendChild(left);
+            row.appendChild(right);
+            listEl.appendChild(row);
+          });
+        }
+
+        drawDonutChart(activeItems, activeYearly);
+        drawCompareChart(active10Yr, invest10Yr);
+      }
+
+      // =====================================================
+      // Canvas Charts (Zero external libs)
+      // =====================================================
+      function drawDonutChart(activeItems, totalYearly) {
+        const canvas = $('donutChart');
+        const wrap = canvas.parentElement;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const sums = {};
+        Object.keys(CATEGORIES).forEach((k) => { sums[k] = 0; });
+        activeItems.forEach((i) => {
+          const k = CATEGORIES[i.category] ? i.category : 'other';
+          sums[k] += yearlyOf(i);
+        });
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.38;
+        const innerR = radius * 0.58;
+
+        const legendEl = $('catLegend');
+        legendEl.innerHTML = '';
+
+        if (totalYearly <= 0) {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = radius - innerR;
+          ctx.beginPath();
+          ctx.arc(cx, cy, (radius + innerR) / 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '800 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('データなし', cx, cy);
+          return;
+        }
+
+        let startAng = -Math.PI / 2;
+        Object.keys(CATEGORIES).forEach((k) => {
+          const val = sums[k];
+          if (val <= 0) return;
+          const slice = (val / totalYearly) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, startAng, startAng + slice);
+          ctx.arc(cx, cy, innerR, startAng + slice, startAng, true);
+          ctx.closePath();
+          ctx.fillStyle = CATEGORIES[k].color;
+          ctx.fill();
+          startAng += slice;
+
+          const pct = Math.round((val / totalYearly) * 100);
+          const item = document.createElement('span');
+          item.className = 'legend-item';
+          item.innerHTML = '<span class="legend-dot" style="background:' + CATEGORIES[k].color + '"></span>' +
+            CATEGORIES[k].label + ' (' + pct + '%)';
+          legendEl.appendChild(item);
+        });
+
+        // Center text
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('年間合計', cx, cy - 11);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 15px sans-serif';
+        ctx.fillText(Math.round(totalYearly).toLocaleString('ja-JP') + '円', cx, cy + 9);
+      }
+
+      function drawCompareChart(pay10Yr, invest10Yr) {
+        const canvas = $('compareChart');
+        const wrap = canvas.parentElement;
+        const dpr = window.devicePixelRatio || 1;
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const maxVal = Math.max(100000, invest10Yr, pay10Yr) * 1.18;
+        const padT = 26;
+        const padB = 30;
+        const plotH = h - padT - padB;
+        const barW = Math.min(72, w * 0.22);
+
+        const bars = [
+          { label: '10年の支払総額', val: pay10Yr, color: '#0f766e', x: w * 0.32 },
+          { label: '年利' + investRate.toFixed(1) + '%で運用', val: invest10Yr, color: '#d97706', x: w * 0.68 }
+        ];
+
+        // Baseline
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(24, padT + plotH);
+        ctx.lineTo(w - 24, padT + plotH);
+        ctx.stroke();
+
+        bars.forEach((b) => {
+          const bh = Math.max(2, (b.val / maxVal) * plotH);
+          const bx = b.x - barW / 2;
+          const by = padT + plotH - bh;
+
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(bx, by, barW, bh, [8, 8, 0, 0]) : ctx.rect(bx, by, barW, bh);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(fmtMan(b.val), b.x, by - 8);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '800 11px sans-serif';
+          ctx.fillText(b.label, b.x, padT + plotH + 16);
+        });
+      }
+
+      function exportCsv() {
+        const header = ['サービス名', 'カテゴリ', '状態', '支払いサイクル', '入力金額(円)', '月額換算(円)', '年額換算(円)'];
+        const lines = [header.join(',')];
+        items.forEach((i) => {
+          const cat = (CATEGORIES[i.category] || CATEGORIES.other).label;
+          lines.push([
+            '"' + String(i.name).replace(/"/g, '""') + '"',
+            cat,
+            i.active ? '契約中' : '見直し(停止テスト)',
+            i.cycle === 'yearly' ? '年払い' : '月払い',
+            i.amount,
+            Math.round(monthlyOf(i)),
+            Math.round(yearlyOf(i))
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'subscription_list.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('📥 CSVファイルを保存しました');
+      }
+
+      function exportJsonBackup() {
+        const now = new Date();
+        const ymd = now.getFullYear() +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          String(now.getDate()).padStart(2, '0');
+        const payload = {
+          app: 'joshtechsup_subsc_board',
+          version: 1,
+          exportedAt: now.toISOString(),
+          investRate: investRate,
+          items: items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'subsc_backup_' + ymd + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('💾 設定バックアップ（JSON）を保存しました');
+      }
+
+      function importJsonBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !Array.isArray(parsed.items)) {
+              showToast('⚠️ 復元できる形式のファイルではありません');
+              return;
+            }
+            let maxId = 10;
+            const restored = [];
+            parsed.items.forEach((raw, idx) => {
+              if (!raw || typeof raw.name !== 'string') return;
+              const amt = Number(raw.amount);
+              if (!Number.isFinite(amt) || amt <= 0) return;
+              const id = typeof raw.id === 'number' ? raw.id : (idx + 1);
+              if (id >= maxId) maxId = id + 1;
+              restored.push({
+                id: id,
+                name: raw.name.slice(0, 30),
+                amount: amt,
+                cycle: raw.cycle === 'yearly' ? 'yearly' : 'monthly',
+                category: CATEGORIES[raw.category] ? raw.category : 'other',
+                active: raw.active !== false
+              });
+            });
+            items = restored;
+            nextId = maxId;
+            if (typeof parsed.investRate === 'number' && parsed.investRate >= 1 && parsed.investRate <= 8) {
+              investRate = parsed.investRate;
+              $('investRateSlider').value = investRate;
+            }
+            saveLocal();
+            render();
+            showToast('📂 ' + restored.length + '件の設定を復元しました');
+          } catch (e) {
+            showToast('⚠️ ファイルの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function init() {
+        loadLocal();
+        $('investRateSlider').value = investRate;
+
+        $('addForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('itemName').value.trim();
+          const amount = Number($('itemAmount').value);
+          const cycle = $('itemCycle').value;
+          const category = $('itemCategory').value;
+          if (!name || !amount || amount <= 0) return;
+
+          items.unshift({ id: nextId++, name, amount, cycle, category, active: true });
+          $('itemName').value = '';
+          $('itemAmount').value = '';
+          saveLocal();
+          render();
+          showToast('ボードに追加しました');
+        });
+
+        $('quickChips').querySelectorAll('.quick-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            items.unshift({
+              id: nextId++,
+              name: btn.dataset.name,
+              amount: Number(btn.dataset.amt),
+              cycle: btn.dataset.cycle,
+              category: btn.dataset.cat,
+              active: true
+            });
+            saveLocal();
+            render();
+            showToast(btn.dataset.name + ' を追加しました');
+          });
+        });
+
+        $('investRateSlider').addEventListener('input', (e) => {
+          investRate = Number(e.target.value);
+          saveLocal();
+          render();
+        });
+
+        $('jsonExportBtn').addEventListener('click', exportJsonBackup);
+        $('jsonImportBtn').addEventListener('click', () => {
+          $('jsonImportInput').value = '';
+          $('jsonImportInput').click();
+        });
+        $('jsonImportInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) importJsonBackup(file);
+        });
+
+        $('csvExportBtn').addEventListener('click', exportCsv);
+
+        $('sampleResetBtn').addEventListener('click', () => {
+          items = DEFAULT_ITEMS.map((x) => Object.assign({}, x));
+          nextId = 10;
+          saveLocal();
+          render();
+          showToast('サンプルデータに戻しました');
+        });
+
+        $('clearAllBtn').addEventListener('click', () => {
+          items = [];
+          saveLocal();
+          render();
+          showToast('リストをすべてクリアしました');
+        });
+
+        window.addEventListener('resize', render);
+        render();
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
