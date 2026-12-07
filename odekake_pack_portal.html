@@ -556,9 +556,8 @@
     <!-- Game Player Iframe Overlay -->
     <section class="player-view" id="playerView">
       <div class="player-bar">
-        <button type="button" class="back-portal-btn" id="backPortalBtn">🏠 メニューへ</button>
-        <span id="playingTitle" style="font-size:12.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ゲーム中</span>
-        <button type="button" class="claim-sticker-btn" id="claimStickerBtn">🌟 シールGET!</button>
+        <button type="button" class="back-portal-btn" id="backPortalBtn">🏠 メニューへもどる</button>
+        <span id="playingTitle" style="font-size:12.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; text-align:right;">ゲーム中</span>
       </div>
       <iframe class="game-frame" id="gameFrame" title="知育ゲーム画面"></iframe>
       <div class="preview-notice-box" id="previewNoticeBox">
@@ -571,8 +570,11 @@
         <div style="background:#fff; border:2px solid #bae6fd; border-radius:14px; padding:10px 14px; font-size:12px; font-weight:800; color:#0369a1;">
           対象ファイル：<span id="previewNoticeFile">tokei_train.html</span>
         </div>
+        <button type="button" class="claim-sticker-btn" id="previewTestStickerBtn" style="padding:10px 16px; font-size:13px;">
+          🧪 プレビュー用：ゲームクリア時のシールGETを試す
+        </button>
         <p style="margin:0; font-size:11.5px; color:#64748b; font-weight:700;">
-          ※右上の「🌟 シールGET!」や左上の「🏠 メニューへ」の動作はこのままテストできます
+          ※本番（GitHub）では、ゲームを最後までクリアして結果画面が出たときだけ自動でシールがもらえます
         </p>
       </div>
     </section>
@@ -833,9 +835,6 @@
         state.sessionStartTs = Date.now();
         state.stickerClaimedThisSession = false;
         $('playingTitle').textContent = game.icon + ' ' + game.title;
-        $('claimStickerBtn').textContent = '🌟 シールGET!';
-        $('claimStickerBtn').disabled = false;
-        $('claimStickerBtn').style.opacity = '1';
 
         const isHostedWeb = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         const isLocalPreview = !isHostedWeb || window.location.hostname === '' || window.location.href.startsWith('blob:') || window.location.href.startsWith('data:');
@@ -856,13 +855,8 @@
       }
 
       function closeGame() {
-        const playedSec = (Date.now() - state.sessionStartTs) / 1000;
         $('playerView').classList.remove('active');
         $('gameFrame').src = 'about:blank';
-        // Auto-grant sticker if played for 15+ seconds and not yet claimed
-        if (!state.stickerClaimedThisSession && playedSec >= 15) {
-          grantSticker();
-        }
         state.activeGame = null;
       }
 
@@ -943,12 +937,19 @@
         $('closeStickerBtn').addEventListener('click', () => $('stickerOverlay').classList.remove('active'));
 
         $('backPortalBtn').addEventListener('click', closeGame);
-        $('claimStickerBtn').addEventListener('click', () => {
-          if (state.stickerClaimedThisSession) return;
+        $('previewTestStickerBtn').addEventListener('click', () => {
+          if (state.stickerClaimedThisSession) {
+            showToast('このプレイでは すでに シールをもらったよ！');
+            return;
+          }
           state.stickerClaimedThisSession = true;
-          $('claimStickerBtn').textContent = '✅ もらったよ!';
-          $('claimStickerBtn').disabled = true;
-          $('claimStickerBtn').style.opacity = '0.6';
+          grantSticker();
+        });
+
+        window.addEventListener('message', (e) => {
+          if (!e.data || e.data.type !== 'me_games_finish') return;
+          if (!state.activeGame || state.stickerClaimedThisSession) return;
+          state.stickerClaimedThisSession = true;
           grantSticker();
         });
 
