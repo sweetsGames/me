@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>お出かけ知育ゲーム全集｜めーゲームズ</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #fff7ed 0%, #fef3c7 45%, #e0f2fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --primary: #ea580c;
+      --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.09);
+      --radius-lg: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      max-height: 920px;
+      margin: 0 auto;
+      background: var(--bg-grad);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      }
+      .app-shell {
+        height: min(94dvh, 880px);
+        border-radius: 30px;
+        border: 6px solid #334155;
+      }
+    }
+
+    .landscape-guard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #fff;
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .landscape-guard { display: flex; }
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #fed7aa;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #c2410c;
+    }
+
+    .utility-btns { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      position: relative;
+      border: none;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-main);
+      border-radius: 999px;
+      height: 35px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+      cursor: pointer;
+    }
+
+    .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12); }
+    .hold-btn { overflow: hidden; }
+    .hold-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0%;
+      background: rgba(234, 88, 12, 0.35);
+      pointer-events: none;
+    }
+    .hold-label { position: relative; z-index: 1; }
+
+    /* Main Scroll Body */
+    .portal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Sticker Book Summary Card */
+    .sticker-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      border: 3px solid #fcd34d;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+    }
+
+    .sticker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .sticker-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sticker-count-pill {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .sticker-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .sticker-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: #fef9c3;
+      border: 2px dashed #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .sticker-slot.earned {
+      background: #fff;
+      border-style: solid;
+      border-color: #f59e0b;
+      box-shadow: 0 3px 0 rgba(245, 158, 11, 0.22);
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); }
+      100% { transform: scale(1); }
+    }
+
+    .sticker-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    /* Section Header */
+    .section-label {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    /* Game Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .game-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 2.5px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 12px 10px 11px;
+      text-align: center;
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.08), 0 8px 18px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      transition: transform 0.1s ease;
+    }
+
+    .game-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    .game-card.limited {
+      border-color: #a5b4fc;
+      background: linear-gradient(160deg, #ffffff 0%, #eef2ff 100%);
+    }
+
+    .game-badge {
+      position: absolute;
+      top: -8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge-ltd { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .badge-std { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+    .game-icon {
+      font-size: 38px;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .game-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .game-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .gtag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .play-pill {
+      margin-top: 3px;
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+
+    .game-card.limited .play-pill { background: #4f46e5; }
+
+    /* Game Player View (Iframe overlay inside portal) */
+    .player-view {
+      position: absolute;
+      inset: 0;
+      background: #0f172a;
+      display: none;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .player-view.active { display: flex; }
+
+    .player-bar {
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom: 2px solid #334155;
+    }
+
+    .back-portal-btn {
+      border: none;
+      background: #f97316;
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .claim-sticker-btn {
+      border: none;
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #713f12;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #ca8a04;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preview-notice-box {
+      display: none;
+      flex: 1;
+      background: linear-gradient(160deg, #f8fafc 0%, #e0f2fe 100%);
+      padding: 24px 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 12px;
+      color: #1e293b;
+    }
+    .preview-notice-box.active {
+      display: flex;
+    }
+
+    .game-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* Modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .overlay.active { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .parent-box {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px;
+      margin-top: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      min-width: 90px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .note-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="landscape-guard" aria-live="polite">
+      <div style="font-size:48px;">📱</div>
+      <div style="font-size:20px; font-weight:900;">たてむき にして あそんでね！</div>
+      <div style="font-size:13px; color:#cbd5e1; font-weight:700;">スマホを たてに すると ポータルが ひょうじされます</div>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <span class="brand-pill">🎒 お出かけ知育ゲーム全集</span>
+      <div class="utility-btns">
+        <button class="icon-btn" id="openStickerBtn" type="button">🌟 シールちょう</button>
+        <button class="icon-btn hold-btn" id="parentHoldBtn" type="button">
+          <span class="hold-fill" id="parentHoldFill"></span>
+          <span class="hold-label">🔒 おとな</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <main class="portal-body">
+      <!-- Sticker Progress Card -->
+      <section class="sticker-banner" id="stickerBannerCard">
+        <div class="sticker-head">
+          <span class="sticker-title">📒 ごほうびシールちょう</span>
+          <span class="sticker-count-pill" id="stickerCountPill">0 / 15まい</span>
+        </div>
+        <div class="sticker-mini-grid" id="stickerPreviewGrid"></div>
+        <div class="sticker-foot">
+          <span id="trophyText">🏆 15まい あつめると メダル！</span>
+          <span style="color:#d97706;">タップでぜんぶ見る ▶</span>
+        </div>
+      </section>
+
+      <!-- Games Section -->
+      <div class="section-label">
+        <span>🎮 あそぶ ゲームを えらんでね（全6ほん）</span>
+        <span style="font-size:11px; color:#64748b;">広告ゼロ・2人対戦OK</span>
+      </div>
+
+      <section class="games-grid" id="gamesGrid"></section>
+    </main>
+
+    <!-- Game Player Iframe Overlay -->
+    <section class="player-view" id="playerView">
+      <div class="player-bar">
+        <button type="button" class="back-portal-btn" id="backPortalBtn">🏠 メニューへ</button>
+        <span id="playingTitle" style="font-size:12.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">ゲーム中</span>
+        <button type="button" class="claim-sticker-btn" id="claimStickerBtn">🌟 シールGET!</button>
+      </div>
+      <iframe class="game-frame" id="gameFrame" title="知育ゲーム画面"></iframe>
+      <div class="preview-notice-box" id="previewNoticeBox">
+        <div style="font-size:48px;" id="previewNoticeIcon">🎮</div>
+        <div style="font-size:18px; font-weight:900; color:#0f172a;" id="previewNoticeTitle">ゲーム起動イメージ</div>
+        <p style="margin:0; font-size:13px; font-weight:700; color:#475569; line-height:1.6; max-width:320px;">
+          プレビュー画面では他のHTMLファイルが存在しないためゲーム本体を表示できません。<br /><br />
+          GitHubの同じフォルダに <strong>6本のゲームHTML</strong> とこのポータルを並べてアップロードすると、ここにゲーム画面がそのまま表示されます！
+        </p>
+        <div style="background:#fff; border:2px solid #bae6fd; border-radius:14px; padding:10px 14px; font-size:12px; font-weight:800; color:#0369a1;">
+          対象ファイル：<span id="previewNoticeFile">tokei_train.html</span>
+        </div>
+        <p style="margin:0; font-size:11.5px; color:#64748b; font-weight:700;">
+          ※右上の「🌟 シールGET!」や左上の「🏠 メニューへ」の動作はこのままテストできます
+        </p>
+      </div>
+    </section>
+
+    <!-- Sticker Book Modal -->
+    <div class="overlay" id="stickerOverlay">
+      <div class="modal-card">
+        <h2 style="margin:0; font-size:20px; color:#b45309;">📒 ごほうびシールちょう</h2>
+        <p id="stickerModalSub" style="margin:4px 0 10px; font-size:12px; font-weight:700; color:#475569;">
+          ゲームを あそぶと シールが 1まい もらえるよ！
+        </p>
+        <div class="sticker-mini-grid" id="stickerFullGrid"></div>
+        <div id="trophyShelf" style="margin-top:12px; padding:10px; background:#fffbeb; border-radius:14px; font-size:13px; font-weight:900; color:#92400e;">
+          🏆 あつめた メダル：0こ
+        </div>
+        <button type="button" class="secondary-btn" id="closeStickerBtn">とじる</button>
+      </div>
+    </div>
+
+    <!-- Parent Menu Modal -->
+    <div class="overlay" id="parentOverlay">
+      <div class="modal-card">
+        <h2 style="margin:0; font-size:19px;">🔒 保護者メニュー</h2>
+        <p style="margin:4px 0 0; font-size:12px; color:#64748b; font-weight:700;">お子さまの誤タップを防ぐ長押し専用画面です</p>
+
+        <div class="parent-box">
+          <strong style="color:#0f172a;">💾 ごほうびシールデータの保存・復元</strong>
+          <div>キャッシュ削除時や端末変更時にシール記録を引き継げます（外部送信なし）。</div>
+          <div class="btn-row">
+            <button type="button" class="mini-btn" id="exportBackupBtn">💾 設定保存</button>
+            <button type="button" class="mini-btn" id="importBackupBtn">📂 設定復元</button>
+            <button type="button" class="mini-btn" id="resetStickersBtn" style="color:#be123c;">↺ リセット</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+
+        <div class="parent-box">
+          <strong style="color:#0f172a;">📱 アプリのように使うコツ（ホーム画面に追加）</strong>
+          <div style="margin-top:4px;">
+            SafariやChromeの共有メニューから<strong>「ホーム画面に追加」</strong>をしておくと、次回からアプリアイコン1タップで全6本のゲームとシール帳を開けます。
+          </div>
+        </div>
+
+        <a class="note-link-btn" href="https://note.com/me_games" target="_blank" rel="noopener noreferrer">
+          📝 めーゲームズ（note）を見る
+        </a>
+
+        <button type="button" class="secondary-btn" id="closeParentBtn">とじる</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      const STICKER_POOL = ['🦁','🚀','🦄','🍩','💎','🦖','🐼','🌈','🚂','👑','🍓','🐬','🎸','🏆','🌟'];
+
+      const GAMES = [
+        {
+          id: 'tokei',
+          title: 'しゅっぱつ！とけいトレイン',
+          icon: '🕰️',
+          tags: ['4〜8歳', 'とけい'],
+          limited: true,
+          file: 'tokei_train.html'
+        },
+        {
+          id: 'hiragana',
+          title: 'くるっと！ひらがなパズル',
+          icon: '🌸',
+          tags: ['3〜7歳', 'ことば'],
+          limited: true,
+          file: 'hiragana_kotoba_puzzle.html'
+        },
+        {
+          id: 'tangram',
+          title: 'ピタッと！きらきらタングラム',
+          icon: '🧩',
+          tags: ['4〜8歳', 'ずけい'],
+          limited: true,
+          file: 'kirakira_tangram.html'
+        },
+        {
+          id: 'tashite10',
+          title: 'たして10！ポップ・ドロップ',
+          icon: '🔟',
+          tags: ['4〜8歳', 'さんすう'],
+          limited: false,
+          file: 'tashite10_pop_drop.html'
+        },
+        {
+          id: 'docchi',
+          title: 'どっちが多い？スピード',
+          icon: '⚖️',
+          tags: ['3〜8歳', 'かずくらべ'],
+          limited: false,
+          file: 'docchi_ga_ooi_speed.html'
+        },
+        {
+          id: 'okaimono',
+          title: 'ぴたっと！おかいものコイン',
+          icon: '🪙',
+          tags: ['4〜8歳', 'おかね'],
+          limited: false,
+          file: 'pitatto_okaimono_coin.html'
+        }
+      ];
+
+      // Web Audio fanfare for sticker reward
+      const Sound = {
+        ctx: null,
+        ensure() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+        reward() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const now = ctx.currentTime + i * 0.07;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.15, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          });
+        }
+      };
+
+      const state = {
+        stickers: [], // array of emoji strings on current 15-slot page
+        trophies: 0,
+        totalPlays: 0,
+        activeGame: null,
+        sessionStartTs: 0,
+        stickerClaimedThisSession: false
+      };
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem('me_games_portal_v1');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p.stickers)) state.stickers = p.stickers;
+            if (typeof p.trophies === 'number') state.trophies = p.trophies;
+            if (typeof p.totalPlays === 'number') state.totalPlays = p.totalPlays;
+          }
+        } catch (e) {}
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem('me_games_portal_v1', JSON.stringify({
+            stickers: state.stickers,
+            trophies: state.trophies,
+            totalPlays: state.totalPlays
+          }));
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function renderStickers() {
+        const count = state.stickers.length;
+        $('stickerCountPill').textContent = count + ' / 15まい';
+        $('trophyText').textContent = state.trophies > 0
+          ? '🏆 コンプリートメダル：' + state.trophies + 'こ！'
+          : '🏆 15まい あつめると メダル！';
+        $('trophyShelf').textContent = '🏆 あつめた コンプリートメダル：' + state.trophies + 'こ（ぜんぶで ' + state.totalPlays + 'かい あそんだよ）';
+
+        // Mini preview (first 5 slots)
+        const mini = $('stickerPreviewGrid');
+        mini.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const slot = document.createElement('div');
+          const st = state.stickers[i];
+          slot.className = 'sticker-slot' + (st ? ' earned' : '');
+          slot.textContent = st || (i + 1);
+          if (!st) slot.style.cssText = 'font-size:12px; font-weight:900; color:#d97706;';
+          mini.appendChild(slot);
+        }
+
+        // Full 15 slots
+        const full = $('stickerFullGrid');
+        full.innerHTML = '';
+        for (let i = 0; i < 15; i++) {
+          const slot = document.createElement('div');
+          const st = state.stickers[i];
+          slot.className = 'sticker-slot' + (st ? ' earned' : '');
+          slot.textContent = st || (i + 1);
+          if (!st) slot.style.cssText = 'font-size:12px; font-weight:900; color:#d97706;';
+          full.appendChild(slot);
+        }
+      }
+
+      function grantSticker() {
+        Sound.reward();
+        const nextIdx = state.stickers.length;
+        const emoji = STICKER_POOL[nextIdx % STICKER_POOL.length];
+        state.stickers.push(emoji);
+        state.totalPlays++;
+
+        if (state.stickers.length >= 15) {
+          state.trophies++;
+          state.stickers = [];
+          showToast('🏆 15まい コンプリート！メダルをゲットしたよ！');
+        } else {
+          showToast('🌟 シール「' + emoji + '」を 1まい ゲットしたよ！');
+        }
+        saveData();
+        renderStickers();
+      }
+
+      function renderGames() {
+        const grid = $('gamesGrid');
+        grid.innerHTML = '';
+        GAMES.forEach((g) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'game-card' + (g.limited ? ' limited' : '');
+          card.innerHTML =
+            '<span class="game-badge ' + (g.limited ? 'badge-ltd' : 'badge-std') + '">' +
+            (g.limited ? '★ 限定新作' : '人気シリーズ') + '</span>' +
+            '<div class="game-icon">' + g.icon + '</div>' +
+            '<div class="game-name">' + g.title + '</div>' +
+            '<div class="game-tags">' + g.tags.map((t) => '<span class="gtag">' + t + '</span>').join('') + '</div>' +
+            '<div class="play-pill">▶ あそぶ！</div>';
+
+          card.addEventListener('click', () => openGame(g));
+          grid.appendChild(card);
+        });
+      }
+
+      function openGame(game) {
+        state.activeGame = game;
+        state.sessionStartTs = Date.now();
+        state.stickerClaimedThisSession = false;
+        $('playingTitle').textContent = game.icon + ' ' + game.title;
+        $('claimStickerBtn').textContent = '🌟 シールGET!';
+        $('claimStickerBtn').disabled = false;
+        $('claimStickerBtn').style.opacity = '1';
+
+        const isHostedWeb = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isLocalPreview = !isHostedWeb || window.location.hostname === '' || window.location.href.startsWith('blob:') || window.location.href.startsWith('data:');
+
+        if (isLocalPreview) {
+          $('gameFrame').style.display = 'none';
+          $('gameFrame').src = 'about:blank';
+          $('previewNoticeIcon').textContent = game.icon;
+          $('previewNoticeTitle').textContent = game.title;
+          $('previewNoticeFile').textContent = game.file;
+          $('previewNoticeBox').classList.add('active');
+        } else {
+          $('previewNoticeBox').classList.remove('active');
+          $('gameFrame').style.display = 'block';
+          $('gameFrame').src = game.file;
+        }
+        $('playerView').classList.add('active');
+      }
+
+      function closeGame() {
+        const playedSec = (Date.now() - state.sessionStartTs) / 1000;
+        $('playerView').classList.remove('active');
+        $('gameFrame').src = 'about:blank';
+        // Auto-grant sticker if played for 15+ seconds and not yet claimed
+        if (!state.stickerClaimedThisSession && playedSec >= 15) {
+          grantSticker();
+        }
+        state.activeGame = null;
+      }
+
+      // Backup Export / Import
+      function exportBackup() {
+        const now = new Date();
+        const ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+        const payload = {
+          app: 'me_games_portal',
+          version: 1,
+          stickers: state.stickers,
+          trophies: state.trophies,
+          totalPlays: state.totalPlays
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'me_games_stickers_' + ymd + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('💾 シールデータを保存しました');
+      }
+
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const p = JSON.parse(String(reader.result || ''));
+            if (!p || !Array.isArray(p.stickers)) {
+              showToast('⚠️ 復元できる形式ではありません');
+              return;
+            }
+            state.stickers = p.stickers.slice(0, 14).map((x) => String(x));
+            state.trophies = typeof p.trophies === 'number' ? p.trophies : 0;
+            state.totalPlays = typeof p.totalPlays === 'number' ? p.totalPlays : state.stickers.length;
+            saveData();
+            renderStickers();
+            showToast('📂 シールデータを復元しました');
+          } catch (e) {
+            showToast('⚠️ 読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      // Long-press helper
+      function bindLongPress(btnEl, fillEl, ms, onDone, shortMsg) {
+        let startTs = 0, raf = null, done = false;
+        const cancel = () => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = null;
+          fillEl.style.width = '0%';
+          if (!done && startTs > 0 && Date.now() - startTs < ms && shortMsg) showToast(shortMsg);
+          startTs = 0;
+        };
+        const tick = () => {
+          const el = Date.now() - startTs;
+          fillEl.style.width = Math.min(100, (el / ms) * 100) + '%';
+          if (el >= ms) { done = true; startTs = 0; fillEl.style.width = '0%'; onDone(); return; }
+          raf = requestAnimationFrame(tick);
+        };
+        btnEl.addEventListener('pointerdown', (e) => { e.preventDefault(); done = false; startTs = Date.now(); raf = requestAnimationFrame(tick); });
+        btnEl.addEventListener('pointerup', cancel);
+        btnEl.addEventListener('pointerleave', cancel);
+        btnEl.addEventListener('pointercancel', cancel);
+      }
+
+      function init() {
+        loadSaved();
+        renderStickers();
+        renderGames();
+
+        $('stickerBannerCard').addEventListener('click', () => $('stickerOverlay').classList.add('active'));
+        $('openStickerBtn').addEventListener('click', () => $('stickerOverlay').classList.add('active'));
+        $('closeStickerBtn').addEventListener('click', () => $('stickerOverlay').classList.remove('active'));
+
+        $('backPortalBtn').addEventListener('click', closeGame);
+        $('claimStickerBtn').addEventListener('click', () => {
+          if (state.stickerClaimedThisSession) return;
+          state.stickerClaimedThisSession = true;
+          $('claimStickerBtn').textContent = '✅ もらったよ!';
+          $('claimStickerBtn').disabled = true;
+          $('claimStickerBtn').style.opacity = '0.6';
+          grantSticker();
+        });
+
+        bindLongPress($('parentHoldBtn'), $('parentHoldFill'), 3000, () => {
+          $('parentOverlay').classList.add('active');
+        }, '🔒 おとなの人が 3びょう ながおししてね');
+
+        $('closeParentBtn').addEventListener('click', () => $('parentOverlay').classList.remove('active'));
+
+        $('exportBackupBtn').addEventListener('click', exportBackup);
+        $('importBackupBtn').addEventListener('click', () => {
+          $('importFileInput').value = '';
+          $('importFileInput').click();
+        });
+        $('importFileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) importBackup(f);
+        });
+        $('resetStickersBtn').addEventListener('click', () => {
+          state.stickers = [];
+          state.trophies = 0;
+          state.totalPlays = 0;
+          saveData();
+          renderStickers();
+          showToast('シールデータをリセットしました');
+        });
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
