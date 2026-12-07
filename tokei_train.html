@@ -1445,6 +1445,7 @@
         $('soloResultStars').textContent = stars;
         $('soloResultTime').textContent = elapsed.toFixed(1) + 'びょう';
         $('soloResultDetail').textContent = (isBest ? '🏆 ベストタイムこうしん！ ' : '') + 'まちがい：' + state.solo.mistakes + 'かい';
+        notifyPortalFinish();
         $('soloResultOverlay').classList.add('active');
       }
 
@@ -1528,6 +1529,7 @@
         $('vsResP2Title').textContent = winnerKey === 'p2' ? '🏆 いちばん のり！' : '👏 よくがんばったね！';
         $('vsResP1Sub').textContent = state.vs.p1.score + ' / ' + GOAL_STATIONS + 'えき とうちゃく！';
         $('vsResP2Sub').textContent = state.vs.p2.score + ' / ' + GOAL_STATIONS + 'えき とうちゃく！';
+        notifyPortalFinish();
         $('vsResultOverlay').classList.add('active');
       }
 
@@ -1565,6 +1567,14 @@
             btn.classList.add(cls);
           });
         });
+      }
+
+      function notifyPortalFinish() {
+        try {
+          if (window.self !== window.top && window.parent) {
+            window.parent.postMessage({ type: 'me_games_finish' }, '*');
+          }
+        } catch (e) {}
       }
 
       function init() {
