@@ -1687,6 +1687,7 @@
         $('soloResultStars').textContent = stars;
         $('soloResultTime').textContent = elapsed.toFixed(1) + 'びょう';
         $('soloResultDetail').textContent = isBest ? '🏆 ベストタイムこうしん！' : '3つのカタチを ピタッとかんせい！';
+        notifyPortalFinish();
         $('soloResultOverlay').classList.add('active');
       }
 
@@ -1822,6 +1823,7 @@
         $('vsResP2Title').textContent = winnerKey === 'p2' ? '🏆 かち！すごい！' : '👏 よくがんばったね！';
         $('vsResP1Sub').textContent = state.vs.p1.idx + ' / ' + GOAL_PUZZLES + 'カタチ かんせい！';
         $('vsResP2Sub').textContent = state.vs.p2.idx + ' / ' + GOAL_PUZZLES + 'カタチ かんせい！';
+        notifyPortalFinish();
         $('vsResultOverlay').classList.add('active');
       }
 
@@ -1857,6 +1859,14 @@
             btn.classList.add(cls);
           });
         });
+      }
+
+      function notifyPortalFinish() {
+        try {
+          if (window.self !== window.top && window.parent) {
+            window.parent.postMessage({ type: 'me_games_finish' }, '*');
+          }
+        } catch (e) {}
       }
 
       function init() {
