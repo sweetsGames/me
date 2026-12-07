@@ -1807,6 +1807,7 @@
         $('soloResultStars').textContent = stars;
         $('soloResultScore').textContent = s.score + 'てん';
         $('soloResultDetail').textContent = 'ペアを ' + s.pairs + 'こ けしたよ！さいだい ' + s.maxCombo + 'コンボ！';
+        notifyPortalFinish();
         $('soloResultOverlay').classList.add('active');
       }
 
@@ -1970,6 +1971,7 @@
         $('vsResP2Title').textContent = p2Title;
         $('vsResP1Sub').textContent = 'けしたペア：' + p1Pairs + 'こ（' + LEVEL_INFO[state.p1Level].ruleShort + '）';
         $('vsResP2Sub').textContent = 'けしたペア：' + p2Pairs + 'こ（' + LEVEL_INFO[state.p2Level].ruleShort + '）';
+        notifyPortalFinish();
         $('vsResultOverlay').classList.add('active');
       }
 
@@ -2038,6 +2040,14 @@
             btn.classList.add(activeClass);
           });
         });
+      }
+
+      function notifyPortalFinish() {
+        try {
+          if (window.self !== window.top && window.parent) {
+            window.parent.postMessage({ type: 'me_games_finish' }, '*');
+          }
+        } catch (e) {}
       }
 
       function init() {
