@@ -314,18 +314,43 @@
     /* Scene 1: Solo Clock */
     .clock-card {
       flex: 1;
-      background: rgba(255, 255, 255, 0.95);
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%, #fefce8 100%);
       border-radius: 20px;
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-around;
-      border: 2.5px solid #bae6fd;
+      justify-content: space-between;
+      border: 2.5px solid #7dd3fc;
       min-height: 0;
     }
 
-    .clock-svg { width: 148px; height: 148px; }
+    .clock-prompt-pill {
+      width: 100%;
+      background: #fff;
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .clock-svg { width: 144px; height: 144px; display: block; }
+    .vs-clock-svg { width: 84px; height: 84px; display: block; }
+
+    .clock-legend {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
 
     .rail-bar {
       width: 100%;
@@ -717,24 +742,19 @@
           <span class="scene-tag" style="background:#0284c7;">1人モード</span>
         </div>
         <div class="clock-card">
-          <svg class="clock-svg" viewBox="0 0 200 200" aria-hidden="true">
-            <circle cx="100" cy="100" r="94" fill="#fff" stroke="#0284c7" stroke-width="6" />
-            <circle cx="100" cy="100" r="88" fill="#f8fafc" />
-            <text x="100" y="34" text-anchor="middle" font-size="16" font-weight="900">12</text>
-            <text x="166" y="105" text-anchor="middle" font-size="16" font-weight="900">3</text>
-            <text x="100" y="176" text-anchor="middle" font-size="16" font-weight="900">6</text>
-            <text x="34" y="105" text-anchor="middle" font-size="16" font-weight="900">9</text>
-            <line x1="100" y1="104" x2="144" y2="112" stroke="#e11d48" stroke-width="7.5" stroke-linecap="round" />
-            <line x1="100" y1="106" x2="100" y2="168" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
-            <circle cx="100" cy="100" r="6" fill="#0f172a" />
-          </svg>
+          <div class="clock-prompt-pill">いま なんじ？ ただしい れっしゃを えらぼう！</div>
+          <div id="soloClockWrap"></div>
+          <div class="clock-legend">
+            <span style="color:#e11d48;">● みじかいはり（じ）</span>
+            <span style="color:#0284c7;">● ながいはり（ふん）</span>
+          </div>
           <div class="rail-bar">
             <span class="rail-train" id="demoTrain">🚅💨</span>
           </div>
           <div class="demo-btn-list">
-            <div class="demo-choice"><span>🚆 3じ ちょうど</span><span>▶</span></div>
-            <div class="demo-choice" id="clockChoice2"><span>🚅 3じ はん（30ぷん）</span><span id="clockChoice2Mark">▶</span></div>
-            <div class="demo-choice"><span>🚃 6じ ちょうど</span><span>▶</span></div>
+            <div class="demo-choice" id="clockChoice2"><span>🚅 4じ ちょうど</span><span id="clockChoice2Mark">しゅっぱつ▶</span></div>
+            <div class="demo-choice"><span>🚆 3じ ちょうど</span><span>しゅっぱつ▶</span></div>
+            <div class="demo-choice"><span>🚃 4じ はん（30ぷん）</span><span>しゅっぱつ▶</span></div>
           </div>
         </div>
       </section>
@@ -752,14 +772,9 @@
               <span id="vsP2Score">2 / 5</span>
             </div>
             <div class="vs-row">
-              <svg viewBox="0 0 200 200" style="width:84px; height:84px;">
-                <circle cx="100" cy="100" r="92" fill="#fff" stroke="#0284c7" stroke-width="7" />
-                <line x1="100" y1="100" x2="100" y2="50" stroke="#e11d48" stroke-width="9" stroke-linecap="round" />
-                <line x1="100" y1="100" x2="100" y2="28" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
-                <circle cx="100" cy="100" r="7" fill="#0f172a" />
-              </svg>
+              <div id="vsP2ClockWrap"></div>
               <div style="display:flex; flex-direction:column; gap:5px;">
-                <div class="vs-mini-btn" id="vsP2Btn"><span>🚅 12じ ちょうど</span><span id="vsP2Mark">▶</span></div>
+                <div class="vs-mini-btn" id="vsP2Btn"><span>🚅 9じ ちょうど</span><span id="vsP2Mark">▶</span></div>
                 <div class="vs-mini-btn"><span>🚆 6じ はん</span><span>▶</span></div>
               </div>
             </div>
@@ -784,12 +799,7 @@
               <span id="vsP1Score">1 / 5</span>
             </div>
             <div class="vs-row">
-              <svg viewBox="0 0 200 200" style="width:84px; height:84px;">
-                <circle cx="100" cy="100" r="92" fill="#fff" stroke="#f97316" stroke-width="7" />
-                <line x1="100" y1="100" x2="145" y2="100" stroke="#e11d48" stroke-width="9" stroke-linecap="round" />
-                <line x1="100" y1="100" x2="140" y2="45" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
-                <circle cx="100" cy="100" r="7" fill="#0f172a" />
-              </svg>
+              <div id="vsP1ClockWrap"></div>
               <div style="display:flex; flex-direction:column; gap:5px;">
                 <div class="vs-mini-btn"><span>🚆 3じ5ふん</span><span>▶</span></div>
                 <div class="vs-mini-btn" id="vsP1Btn"><span>🚅 3じ10ぷん</span><span id="vsP1Mark">▶</span></div>
@@ -952,7 +962,7 @@
           $('portalCardTokei').classList.remove('tap-focus');
         } else if (idx === 1) {
           $('clockChoice2').classList.remove('ok');
-          $('clockChoice2Mark').textContent = '▶';
+          $('clockChoice2Mark').textContent = 'しゅっぱつ▶';
           $('demoTrain').style.transform = 'translateX(0px)';
         } else if (idx === 2) {
           $('vsP1Btn').classList.remove('ok');
@@ -1066,7 +1076,49 @@
         }
       }
 
+      function buildClockSvg(h, m, cssClass, ringColor) {
+        const minDeg = m * 6;
+        const hourDeg = ((h % 12) + m / 60) * 30;
+        let ticks = '';
+        for (let i = 0; i < 60; i++) {
+          const isHour = i % 5 === 0;
+          const a = (i * 6 - 90) * Math.PI / 180;
+          const rOut = 88;
+          const rIn = isHour ? 77 : 83;
+          const x1 = 100 + Math.cos(a) * rIn;
+          const y1 = 100 + Math.sin(a) * rIn;
+          const x2 = 100 + Math.cos(a) * rOut;
+          const y2 = 100 + Math.sin(a) * rOut;
+          ticks += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) +
+            '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+            '" stroke="' + (isHour ? '#334155' : '#cbd5e1') +
+            '" stroke-width="' + (isHour ? '3' : '1.4') + '" stroke-linecap="round" />';
+        }
+        let nums = '';
+        for (let n = 1; n <= 12; n++) {
+          const a = (n * 30 - 90) * Math.PI / 180;
+          const r = 64;
+          const x = 100 + Math.cos(a) * r;
+          const y = 100 + Math.sin(a) * r;
+          nums += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) +
+            '" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#1e293b">' + n + '</text>';
+        }
+        return '<svg class="' + cssClass + '" viewBox="0 0 200 200" aria-hidden="true">' +
+          '<circle cx="100" cy="100" r="95" fill="#ffffff" stroke="' + ringColor + '" stroke-width="6" />' +
+          '<circle cx="100" cy="100" r="89" fill="#f8fafc" />' +
+          ticks + nums +
+          '<line x1="100" y1="106" x2="100" y2="52" stroke="#e11d48" stroke-width="8" stroke-linecap="round" transform="rotate(' + hourDeg.toFixed(1) + ' 100 100)" />' +
+          '<line x1="100" y1="108" x2="100" y2="28" stroke="#0284c7" stroke-width="5.5" stroke-linecap="round" transform="rotate(' + minDeg.toFixed(1) + ' 100 100)" />' +
+          '<circle cx="100" cy="100" r="6.5" fill="#0f172a" />' +
+          '<circle cx="100" cy="100" r="2.5" fill="#facc15" />' +
+          '</svg>';
+      }
+
       function init() {
+        $('soloClockWrap').innerHTML = buildClockSvg(4, 0, 'clock-svg', '#0284c7');
+        $('vsP2ClockWrap').innerHTML = buildClockSvg(9, 0, 'vs-clock-svg', '#0284c7');
+        $('vsP1ClockWrap').innerHTML = buildClockSvg(3, 10, 'vs-clock-svg', '#f97316');
+
         document.querySelectorAll('.scene-tab').forEach((tab) => {
           tab.addEventListener('click', () => setScene(Number(tab.dataset.idx)));
         });
