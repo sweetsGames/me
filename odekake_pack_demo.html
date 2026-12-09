@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>お出かけ知育ゲーム全集｜自動デモンストレーション</title>
+  <style>
+    :root {
+      --text-main: #1e293b;
+      --text-sub: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      max-height: 920px;
+      margin: 0 auto;
+      background: linear-gradient(160deg, #fff7ed 0%, #fef3c7 48%, #e0f2fe 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (min-width: 500px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      }
+      .app-shell {
+        height: min(94dvh, 860px);
+        border-radius: 30px;
+        border: 6px solid #334155;
+      }
+    }
+
+    /* Demo Top Banner */
+    .demo-banner {
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .demo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: blink 1.1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .demo-toggle-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Scene Progress Dots */
+    .scene-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 6px 10px 4px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .scene-tab {
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 2px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--text-sub);
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .scene-tab.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      position: relative;
+      padding: 6px 12px 68px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .scene {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      gap: 8px;
+      animation: fadeIn 0.25s ease;
+    }
+    .scene.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Minimal Popup Caption */
+    .popup-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 9px 13px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: popSlide 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popup-badge {
+      background: #facc15;
+      color: #713f12;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .popup-text {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #f8fafc;
+    }
+
+    /* Scene 0: Portal Top */
+    .portal-top-box {
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #fcd34d;
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .mini-sticker-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .m-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: #fef9c3;
+      border: 2px dashed #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      color: #d97706;
+    }
+
+    .m-slot.got {
+      background: #fff;
+      border-style: solid;
+      border-color: #f59e0b;
+      animation: popGot 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popGot {
+      0% { transform: scale(0.4); }
+      100% { transform: scale(1); }
+    }
+
+    .portal-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .p-card {
+      position: relative;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .p-card.ltd {
+      border-color: #a5b4fc;
+      background: linear-gradient(160deg, #fff 0%, #eef2ff 100%);
+    }
+
+    .p-card.tap-focus {
+      border-color: #f97316;
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.28);
+      transform: scale(1.03);
+    }
+
+    .p-badge {
+      position: absolute;
+      top: -6px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #fff;
+    }
+
+    .p-badge.std { background: #ea580c; }
+
+    /* Shared Scene Header */
+    .scene-head {
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .scene-tag {
+      font-size: 10px;
+      font-weight: 900;
+      background: #4f46e5;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Scene 1: Solo Clock */
+    .clock-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      border: 2.5px solid #bae6fd;
+      min-height: 0;
+    }
+
+    .clock-svg { width: 148px; height: 148px; }
+
+    .rail-bar {
+      width: 100%;
+      background: #334155;
+      border-radius: 12px;
+      padding: 5px 10px;
+      overflow: hidden;
+    }
+
+    .rail-train {
+      font-size: 22px;
+      display: inline-block;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .demo-btn-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .demo-choice {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15.5px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .demo-choice.ok {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #15803d;
+      transform: scale(1.02);
+    }
+
+    /* Scene 2: 2P Split Versus */
+    .vs-demo-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2.5px solid #94a3b8;
+      background: #fff;
+      min-height: 0;
+    }
+
+    .vs-half {
+      flex: 1;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .vs-half.p2 {
+      transform: rotate(180deg);
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+    }
+
+    .vs-half.p1 {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+    }
+
+    .vs-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .vs-mini-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .vs-mini-btn.ok { border-color: #22c55e; background: #dcfce7; color: #15803d; }
+
+    .vs-divider {
+      background: #1e293b;
+      color: #fff;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .vs-track {
+      position: relative;
+      height: 15px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .vs-fill-p1 { height: 100%; width: 20%; background: #f97316; transition: width 0.35s ease; }
+    .vs-fill-p2 { height: 100%; width: 40%; background: #0ea5e9; transition: width 0.35s ease; }
+    .vs-runner {
+      position: absolute;
+      top: 50%;
+      left: 20%;
+      transform: translate(-10%, -52%) scaleX(-1);
+      font-size: 13px;
+      transition: left 0.35s ease;
+    }
+
+    /* Scene 3: Hiragana */
+    .hira-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      border: 2.5px solid #fbcfe8;
+      min-height: 0;
+    }
+
+    .slots-row { display: flex; gap: 8px; }
+    .h-slot {
+      width: 52px; height: 56px;
+      border-radius: 14px;
+      border: 3px dashed #f472b6;
+      background: #fdf2f8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 900; color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .h-slot.filled { border-style: solid; border-color: #db2777; background: #fff; color: #0f172a; }
+    .h-slot.done { border-color: #22c55e; background: #dcfce7; color: #15803d; }
+
+    .h-pool { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .h-tile {
+      width: 50px; height: 50px;
+      border-radius: 13px;
+      border: 2.5px solid #cbd5e1;
+      background: #fff;
+      box-shadow: 0 4px 0 #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px; font-weight: 900;
+      transition: all 0.2s ease;
+    }
+    .h-tile.used { opacity: 0.25; transform: scale(0.9); }
+
+    /* Scene 4: Tangram */
+    .tg-card {
+      flex: 1;
+      background: linear-gradient(180deg, #eff6ff 0%, #f5f3ff 55%, #fefce8 100%);
+      border-radius: 20px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 2.5px solid #c7d2fe;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .tg-top-area {
+      width: 100%;
+      padding: 8px 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tg-meta-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .tg-stat-pill {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2px 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      line-height: 1.15;
+    }
+    .tg-stat-lbl { display: block; font-size: 8.5px; font-weight: 800; color: #64748b; }
+    .tg-stat-val { display: block; font-size: 12px; font-weight: 900; color: #0f172a; }
+
+    .tg-prompt-bar {
+      width: 100%;
+      background: #fff;
+      border: 2px solid #a5b4fc;
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tg-prompt-title { font-size: 13px; font-weight: 900; color: #4338ca; }
+    .tg-prompt-btns { display: flex; gap: 5px; }
+    .tg-mini-pill {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+    }
+    .tg-mini-pill.hint {
+      background: #fef08a;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+
+    .tg-board-wrap {
+      background: #fff;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    .tg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      gap: 5px;
+    }
+
+    .tg-cell { width: 46px; height: 46px; border-radius: 10px; transition: all 0.22s ease; }
+    .tg-tray {
+      width: 100%;
+      background: #fff;
+      border-top: 2px solid #e2e8f0;
+      padding: 7px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .tg-pieces-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .tg-pcard {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 16px;
+      padding: 6px;
+      width: 62px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+      transition: all 0.2s ease;
+    }
+    .tg-pcard.sel {
+      border: 3px solid #6366f1;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+      transform: translateY(-2px);
+    }
+    .tg-pcard.used {
+      opacity: 0.22;
+      transform: scale(0.92);
+    }
+    .tg-mini { display: grid; gap: 3px; }
+    .tg-mc { width: 15px; height: 15px; border-radius: 4px; }
+    .tg-mc.pA { background: linear-gradient(135deg, #fb7185, #e11d48); }
+    .tg-mc.pB { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    .tg-mc.pC { background: linear-gradient(135deg, #facc15, #ca8a04); }
+    .tg-cell.void { background: transparent; }
+    .tg-cell.empty { background: #e2e8f0; border: 2px dashed #94a3b8; }
+    .tg-cell.pA { background: linear-gradient(135deg, #fb7185, #e11d48); box-shadow: 0 4px 0 rgba(0,0,0,0.16); }
+    .tg-cell.pB { background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 4px 0 rgba(0,0,0,0.16); }
+    .tg-cell.pC { background: linear-gradient(135deg, #facc15, #ca8a04); box-shadow: 0 4px 0 rgba(0,0,0,0.16); }
+
+    /* Scene 5: Sticker Reward */
+    .reward-card {
+      flex: 1;
+      background: linear-gradient(160deg, #ffffff 0%, #fffbeb 100%);
+      border-radius: 22px;
+      padding: 16px 14px;
+      border: 3px solid #fcd34d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .full-sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      background: #fef9c3;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="demo-banner">
+      <span class="demo-pill"><span class="demo-dot"></span> 自動デモンストレーション中</span>
+      <button type="button" class="demo-toggle-btn" id="pauseBtn">⏸ 一時停止</button>
+    </div>
+
+    <div class="scene-tabs" id="sceneTabs">
+      <button type="button" class="scene-tab active" data-idx="0">① トップ</button>
+      <button type="button" class="scene-tab" data-idx="1">② 1人遊び</button>
+      <button type="button" class="scene-tab" data-idx="2">③ 2人対戦</button>
+      <button type="button" class="scene-tab" data-idx="3">④ ひらがな</button>
+      <button type="button" class="scene-tab" data-idx="4">⑤ 図形</button>
+      <button type="button" class="scene-tab" data-idx="5">⑥ シール</button>
+    </div>
+
+    <div class="stage">
+      <!-- SCENE 0: PORTAL TOP -->
+      <section class="scene active" id="scene0">
+        <div class="portal-top-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; font-weight:900; color:#b45309;">🎒 お出かけ知育ゲーム全集</span>
+            <span style="font-size:10.5px; font-weight:900; background:#fef3c7; padding:2px 8px; border-radius:999px; color:#92400e;">広告ゼロ</span>
+          </div>
+          <div class="mini-sticker-row">
+            <div class="m-slot got">🦁</div>
+            <div class="m-slot got">🚀</div>
+            <div class="m-slot got">🦄</div>
+            <div class="m-slot">4</div>
+            <div class="m-slot">5</div>
+          </div>
+        </div>
+        <div class="portal-grid">
+          <div class="p-card ltd" id="portalCardTokei">
+            <span class="p-badge">★ 限定新作</span>
+            <div style="font-size:32px;">🕰️</div>
+            <div style="font-size:12px; font-weight:900;">とけいトレイン</div>
+          </div>
+          <div class="p-card ltd">
+            <span class="p-badge">★ 限定新作</span>
+            <div style="font-size:32px;">🌸</div>
+            <div style="font-size:12px; font-weight:900;">ひらがなパズル</div>
+          </div>
+          <div class="p-card ltd">
+            <span class="p-badge">★ 限定新作</span>
+            <div style="font-size:32px;">🧩</div>
+            <div style="font-size:12px; font-weight:900;">きらきらタングラム</div>
+          </div>
+          <div class="p-card">
+            <span class="p-badge std">人気</span>
+            <div style="font-size:32px;">🔟</div>
+            <div style="font-size:12px; font-weight:900;">たして10</div>
+          </div>
+          <div class="p-card">
+            <span class="p-badge std">人気</span>
+            <div style="font-size:32px;">⚖️</div>
+            <div style="font-size:12px; font-weight:900;">どっちが多い？</div>
+          </div>
+          <div class="p-card">
+            <span class="p-badge std">人気</span>
+            <div style="font-size:32px;">🪙</div>
+            <div style="font-size:12px; font-weight:900;">おかいものコイン</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 1: SOLO MODE (TOKEI TRAIN) -->
+      <section class="scene" id="scene1">
+        <div class="scene-head" style="border-color:#7dd3fc;">
+          <span style="font-size:15px; font-weight:900; color:#0369a1;">🕰️ しゅっぱつ！とけいトレイン</span>
+          <span class="scene-tag" style="background:#0284c7;">1人モード</span>
+        </div>
+        <div class="clock-card">
+          <svg class="clock-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="94" fill="#fff" stroke="#0284c7" stroke-width="6" />
+            <circle cx="100" cy="100" r="88" fill="#f8fafc" />
+            <text x="100" y="34" text-anchor="middle" font-size="16" font-weight="900">12</text>
+            <text x="166" y="105" text-anchor="middle" font-size="16" font-weight="900">3</text>
+            <text x="100" y="176" text-anchor="middle" font-size="16" font-weight="900">6</text>
+            <text x="34" y="105" text-anchor="middle" font-size="16" font-weight="900">9</text>
+            <line x1="100" y1="104" x2="144" y2="112" stroke="#e11d48" stroke-width="7.5" stroke-linecap="round" />
+            <line x1="100" y1="106" x2="100" y2="168" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
+            <circle cx="100" cy="100" r="6" fill="#0f172a" />
+          </svg>
+          <div class="rail-bar">
+            <span class="rail-train" id="demoTrain">🚅💨</span>
+          </div>
+          <div class="demo-btn-list">
+            <div class="demo-choice"><span>🚆 3じ ちょうど</span><span>▶</span></div>
+            <div class="demo-choice" id="clockChoice2"><span>🚅 3じ はん（30ぷん）</span><span id="clockChoice2Mark">▶</span></div>
+            <div class="demo-choice"><span>🚃 6じ ちょうど</span><span>▶</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: 2-PLAYER VERSUS MODE -->
+      <section class="scene" id="scene2">
+        <div class="scene-head" style="border-color:#fdba74;">
+          <span style="font-size:14.5px; font-weight:900; color:#c2410c;">⚔️ スマホ1台で 2人たいせん！</span>
+          <span class="scene-tag" style="background:#ea580c;">2人モード</span>
+        </div>
+        <div class="vs-demo-wrap">
+          <div class="vs-half p2">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#0369a1;">
+              <span>🔵 うえ：かんたん（◯じ・はん）</span>
+              <span id="vsP2Score">2 / 5</span>
+            </div>
+            <div class="vs-row">
+              <svg viewBox="0 0 200 200" style="width:84px; height:84px;">
+                <circle cx="100" cy="100" r="92" fill="#fff" stroke="#0284c7" stroke-width="7" />
+                <line x1="100" y1="100" x2="100" y2="50" stroke="#e11d48" stroke-width="9" stroke-linecap="round" />
+                <line x1="100" y1="100" x2="100" y2="28" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="7" fill="#0f172a" />
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <div class="vs-mini-btn" id="vsP2Btn"><span>🚅 12じ ちょうど</span><span id="vsP2Mark">▶</span></div>
+                <div class="vs-mini-btn"><span>🚆 6じ はん</span><span>▶</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vs-divider">
+            <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900;">
+              <span>🔵</span>
+              <div class="vs-track" style="flex:1;"><div class="vs-fill-p2" id="vsFillP2"></div><span class="vs-runner" id="vsRunP2" style="left:40%;">🚅</span></div>
+              <span>🏁</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900;">
+              <span>🟠</span>
+              <div class="vs-track" style="flex:1;"><div class="vs-fill-p1" id="vsFillP1"></div><span class="vs-runner" id="vsRunP1" style="left:20%;">🚆</span></div>
+              <span>🏁</span>
+            </div>
+          </div>
+
+          <div class="vs-half p1">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#c2410c;">
+              <span>🟠 した：ふつう（5ふんきざみ）</span>
+              <span id="vsP1Score">1 / 5</span>
+            </div>
+            <div class="vs-row">
+              <svg viewBox="0 0 200 200" style="width:84px; height:84px;">
+                <circle cx="100" cy="100" r="92" fill="#fff" stroke="#f97316" stroke-width="7" />
+                <line x1="100" y1="100" x2="145" y2="100" stroke="#e11d48" stroke-width="9" stroke-linecap="round" />
+                <line x1="100" y1="100" x2="140" y2="45" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="7" fill="#0f172a" />
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                <div class="vs-mini-btn"><span>🚆 3じ5ふん</span><span>▶</span></div>
+                <div class="vs-mini-btn" id="vsP1Btn"><span>🚅 3じ10ぷん</span><span id="vsP1Mark">▶</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: HIRAGANA -->
+      <section class="scene" id="scene3">
+        <div class="scene-head" style="border-color:#f9a8d4;">
+          <span style="font-size:15px; font-weight:900; color:#be185d;">🌸 くるっと！ひらがな・ことばパズル</span>
+          <span class="scene-tag" style="background:#db2777;">限定新作②</span>
+        </div>
+        <div class="hira-card">
+          <div style="font-size:70px; line-height:1;">🍎</div>
+          <div class="slots-row">
+            <div class="h-slot" id="hs0">？</div>
+            <div class="h-slot" id="hs1">？</div>
+            <div class="h-slot" id="hs2">？</div>
+          </div>
+          <div class="h-pool">
+            <div class="h-tile" id="ht0">ん</div>
+            <div class="h-tile" id="ht1">り</div>
+            <div class="h-tile">か</div>
+            <div class="h-tile" id="ht2">ご</div>
+            <div class="h-tile">ま</div>
+          </div>
+          <div id="hiraStatus" style="font-size:13px; font-weight:900; color:#be185d;">ひらがなを じゅんばんに タップ中…</div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: TANGRAM -->
+      <section class="scene" id="scene4">
+        <div class="scene-head" style="border-color:#a5b4fc;">
+          <span style="font-size:15px; font-weight:900; color:#4338ca;">🧩 ピタッと！きらきらタングラム</span>
+          <span class="scene-tag" style="background:#4f46e5;">限定新作③</span>
+        </div>
+        <div class="tg-card">
+          <div class="tg-top-area">
+            <div class="tg-meta-row">
+              <div class="tg-stat-pill"><span class="tg-stat-lbl">カタチ</span><span class="tg-stat-val">1 / 3</span></div>
+              <div class="tg-stat-pill"><span class="tg-stat-lbl">タイム</span><span class="tg-stat-val" id="tgTime">4.0s</span></div>
+            </div>
+            <div class="tg-prompt-bar">
+              <span class="tg-prompt-title">🏠 おうち をつくろう！</span>
+              <div class="tg-prompt-btns">
+                <span class="tg-mini-pill hint">💡 ヒント</span>
+                <span class="tg-mini-pill">↺ やりなおす</span>
+              </div>
+            </div>
+          </div>
+          <div class="tg-board-wrap">
+            <div class="tg-grid">
+              <div class="tg-cell void"></div>
+              <div class="tg-cell empty" id="tc0"></div>
+              <div class="tg-cell void"></div>
+              <div class="tg-cell empty" id="tc1"></div>
+              <div class="tg-cell empty" id="tc2"></div>
+              <div class="tg-cell empty" id="tc3"></div>
+              <div class="tg-cell empty" id="tc4"></div>
+              <div class="tg-cell empty" id="tc5"></div>
+              <div class="tg-cell empty" id="tc6"></div>
+            </div>
+          </div>
+          <div class="tg-tray">
+            <div id="tgStatus" style="font-size:10.5px; font-weight:800; color:#334155; align-self:flex-start;">えらんでタップ！（おいたブロックはタップではずせるよ）</div>
+            <div class="tg-pieces-row">
+              <!-- Piece A: Red L-3 -->
+              <div class="tg-pcard sel" id="tgp0">
+                <div class="tg-mini" style="grid-template-columns:repeat(2,auto);">
+                  <div class="tg-mc"></div><div class="tg-mc pA"></div>
+                  <div class="tg-mc pA"></div><div class="tg-mc pA"></div>
+                </div>
+              </div>
+              <!-- Piece B: Blue V-2 -->
+              <div class="tg-pcard" id="tgp1">
+                <div class="tg-mini" style="grid-template-columns:repeat(1,auto);">
+                  <div class="tg-mc pB"></div>
+                  <div class="tg-mc pB"></div>
+                </div>
+              </div>
+              <!-- Piece C: Yellow H-2 -->
+              <div class="tg-pcard" id="tgp2">
+                <div class="tg-mini" style="grid-template-columns:repeat(2,auto);">
+                  <div class="tg-mc pC"></div><div class="tg-mc pC"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: STICKER REWARD -->
+      <section class="scene" id="scene5">
+        <div class="reward-card">
+          <div style="font-size:44px; line-height:1;">🎉🌟</div>
+          <div>
+            <h2 style="margin:0; font-size:21px; color:#b45309;">クリアで シールGET！</h2>
+            <p style="margin:4px 0 0; font-size:12.5px; font-weight:700; color:#475569;">15まい 貯まると コンプリートメダルがもらえます</p>
+          </div>
+          <div class="full-sticker-grid">
+            <div class="m-slot got">🦁</div>
+            <div class="m-slot got">🚀</div>
+            <div class="m-slot got">🦄</div>
+            <div class="m-slot" id="demoNewSticker">4</div>
+            <div class="m-slot">5</div>
+            <div class="m-slot">6</div>
+            <div class="m-slot">7</div>
+            <div class="m-slot">8</div>
+            <div class="m-slot">9</div>
+            <div class="m-slot">10</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimal Floating Popup Caption -->
+      <div class="popup-caption" id="popupCaption">
+        <span class="popup-badge" id="popupBadge">POINT</span>
+        <span class="popup-text" id="popupText">アイコン1つで全6本＋シール帳が1画面で遊べます！</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      let currentScene = 0;
+      let paused = false;
+      let stepTick = 0;
+
+      const CAPTIONS = [
+        { badge: 'ポータル', text: 'アイコン1つで全6本のゲームとシール帳が1画面で選べます！' },
+        { badge: '1人遊び', text: '時計・ひらがな・図形・算数を1人で楽しくタイムアタック！' },
+        { badge: '2人対戦', text: 'スマホ1台を上下に分割！年齢差に合わせた別々ハンデ設定OK！' },
+        { badge: 'ひらがな', text: '幼児のヒント付きから小学生のしりとりまで3段階レベル！' },
+        { badge: '図形パズル', text: '指1本でピタッとはまる爽快感！困った時のヒント機能つき！' },
+        { badge: 'ごほうび', text: 'ゲームをクリアすると自動でシールが貯まり、やる気アップ！' }
+      ];
+
+      function setScene(idx) {
+        currentScene = idx;
+        stepTick = 0;
+        for (let i = 0; i < 6; i++) {
+          $('scene' + i).classList.toggle('active', i === idx);
+        }
+        document.querySelectorAll('.scene-tab').forEach((tab) => {
+          tab.classList.toggle('active', Number(tab.dataset.idx) === idx);
+        });
+        $('popupBadge').textContent = CAPTIONS[idx].badge;
+        $('popupText').textContent = CAPTIONS[idx].text;
+        resetSceneVisuals(idx);
+      }
+
+      function resetSceneVisuals(idx) {
+        if (idx === 0) {
+          $('portalCardTokei').classList.remove('tap-focus');
+        } else if (idx === 1) {
+          $('clockChoice2').classList.remove('ok');
+          $('clockChoice2Mark').textContent = '▶';
+          $('demoTrain').style.transform = 'translateX(0px)';
+        } else if (idx === 2) {
+          $('vsP1Btn').classList.remove('ok');
+          $('vsP2Btn').classList.remove('ok');
+          $('vsP1Mark').textContent = '▶';
+          $('vsP2Mark').textContent = '▶';
+          $('vsP1Score').textContent = '1 / 5';
+          $('vsP2Score').textContent = '2 / 5';
+          $('vsFillP1').style.width = '20%';
+          $('vsFillP2').style.width = '40%';
+          $('vsRunP1').style.left = '20%';
+          $('vsRunP2').style.left = '40%';
+        } else if (idx === 3) {
+          ['hs0','hs1','hs2'].forEach((id) => {
+            $(id).textContent = '？';
+            $(id).classList.remove('filled', 'done');
+          });
+          ['ht0','ht1','ht2'].forEach((id) => $(id).classList.remove('used'));
+          $('hiraStatus').textContent = 'ひらがなを じゅんばんに タップ中…';
+        } else if (idx === 4) {
+          for (let i = 0; i < 7; i++) $('tc' + i).className = 'tg-cell empty';
+          $('tgp0').className = 'tg-pcard sel';
+          $('tgp1').className = 'tg-pcard';
+          $('tgp2').className = 'tg-pcard';
+          $('tgTime').textContent = '4.0s';
+          $('tgStatus').textContent = 'えらんでタップ！（おいたブロックはタップではずせるよ）';
+          $('tgStatus').style.color = '#334155';
+        } else if (idx === 5) {
+          const st = $('demoNewSticker');
+          st.className = 'm-slot';
+          st.textContent = '4';
+        }
+      }
+
+      function runTick() {
+        if (paused) return;
+        stepTick++;
+
+        if (currentScene === 0) {
+          if (stepTick === 3) $('portalCardTokei').classList.add('tap-focus');
+          else if (stepTick >= 5) setScene(1);
+        } else if (currentScene === 1) {
+          if (stepTick === 2) {
+            $('clockChoice2').classList.add('ok');
+            $('clockChoice2Mark').textContent = '✅ せいかい！';
+          } else if (stepTick === 3) {
+            $('demoTrain').style.transform = 'translateX(230px)';
+          } else if (stepTick >= 5) {
+            setScene(2);
+          }
+        } else if (currentScene === 2) {
+          if (stepTick === 2) {
+            $('vsP2Btn').classList.add('ok');
+            $('vsP2Mark').textContent = '✅';
+            $('vsP2Score').textContent = '3 / 5';
+            $('vsFillP2').style.width = '60%';
+            $('vsRunP2').style.left = '58%';
+          } else if (stepTick === 3) {
+            $('vsP1Btn').classList.add('ok');
+            $('vsP1Mark').textContent = '✅';
+            $('vsP1Score').textContent = '2 / 5';
+            $('vsFillP1').style.width = '40%';
+            $('vsRunP1').style.left = '40%';
+          } else if (stepTick >= 6) {
+            setScene(3);
+          }
+        } else if (currentScene === 3) {
+          if (stepTick === 1) {
+            $('ht1').classList.add('used');
+            $('hs0').textContent = 'り'; $('hs0').classList.add('filled');
+          } else if (stepTick === 2) {
+            $('ht0').classList.add('used');
+            $('hs1').textContent = 'ん'; $('hs1').classList.add('filled');
+          } else if (stepTick === 3) {
+            $('ht2').classList.add('used');
+            $('hs2').textContent = 'ご'; $('hs2').classList.add('filled');
+          } else if (stepTick === 4) {
+            ['hs0','hs1','hs2'].forEach((id) => $(id).classList.add('done'));
+            $('hiraStatus').textContent = '🎉「りんご」かんせい！！';
+          } else if (stepTick >= 6) {
+            setScene(4);
+          }
+        } else if (currentScene === 4) {
+          if (stepTick === 1) {
+            $('tgTime').textContent = '4.9s';
+            ['tc0','tc1','tc2'].forEach((id) => { $(id).className = 'tg-cell pA'; });
+            $('tgp0').className = 'tg-pcard used';
+            $('tgp1').className = 'tg-pcard sel';
+          } else if (stepTick === 2) {
+            $('tgTime').textContent = '5.7s';
+            ['tc3','tc6'].forEach((id) => { $(id).className = 'tg-cell pB'; });
+            $('tgp1').className = 'tg-pcard used';
+            $('tgp2').className = 'tg-pcard sel';
+          } else if (stepTick === 3) {
+            $('tgTime').textContent = '6.5s';
+            ['tc4','tc5'].forEach((id) => { $(id).className = 'tg-cell pC'; });
+            $('tgp2').className = 'tg-pcard used';
+            $('tgStatus').textContent = '🎉 おうち ピタッとかんせい！';
+            $('tgStatus').style.color = '#4338ca';
+          } else if (stepTick >= 5) {
+            setScene(5);
+          }
+        } else if (currentScene === 5) {
+          if (stepTick === 2) {
+            const st = $('demoNewSticker');
+            st.className = 'm-slot got';
+            st.textContent = '🍩';
+          } else if (stepTick >= 5) {
+            setScene(0);
+          }
+        }
+      }
+
+      function init() {
+        document.querySelectorAll('.scene-tab').forEach((tab) => {
+          tab.addEventListener('click', () => setScene(Number(tab.dataset.idx)));
+        });
+
+        $('pauseBtn').addEventListener('click', () => {
+          paused = !paused;
+          $('pauseBtn').textContent = paused ? '▶ 再開' : '⏸ 一時停止';
+        });
+
+        setScene(0);
+        setInterval(runTick, 850);
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
