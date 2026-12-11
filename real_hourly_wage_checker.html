@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>本当の「実質時給」チェッカー｜AI実践ツール研究所</title>
+  <style>
+    :root {
+      --bg-page: linear-gradient(155deg, #eef2ff 0%, #f8fafc 48%, #f0fdf4 100%);
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --accent-soft: #e0e7ff;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --border: #e2e8f0;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-dark);
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .preset-strip {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .preset-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: 0.94fr 1.06fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .field-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label.lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lbl-val {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--accent-dark);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-box-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    /* Result Hero */
+    .result-hero {
+      background: linear-gradient(155deg, #1e1b4b 0%, #312e81 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .hero-compare {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-arrow { transform: rotate(90deg); }
+    }
+
+    .hero-col-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #c7d2fe;
+    }
+
+    .nominal-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .real-val {
+      font-size: 40px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-arrow {
+      font-size: 22px;
+      font-weight: 900;
+      color: #a5b4fc;
+      text-align: center;
+    }
+
+    .drop-banner {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.45;
+    }
+
+    /* Stacked Breakdown Bar */
+    .stack-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stack-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+    }
+
+    .seg-base { background: #4f46e5; transition: width 0.3s ease; }
+    .seg-over { background: #f59e0b; transition: width 0.3s ease; }
+    .seg-hidden { background: #f43f5e; transition: width 0.3s ease; }
+
+    .stack-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--text-sub); }
+    .kpi-val { font-size: 17px; font-weight: 900; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+
+    /* Time vs Money Judge */
+    .judge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 640px) {
+      .judge-grid { grid-template-columns: 1fr; }
+    }
+
+    .judge-item {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .judge-item.worth { border-color: #34d399; background: #ecfdf5; }
+    .judge-item.skip { border-color: #fda4af; background: #fff1f2; }
+
+    .judge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .judge-name { font-size: 13px; font-weight: 900; color: var(--text-main); }
+
+    .judge-badge {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .worth .judge-badge { background: #059669; color: #fff; }
+    .skip .judge-badge { background: #e11d48; color: #fff; }
+
+    .judge-desc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* Custom Judge */
+    .custom-judge {
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .custom-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .custom-inputs input {
+      width: 82px;
+      padding: 6px 8px;
+      font-size: 13.5px;
+    }
+
+    .custom-verdict {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-dark);
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .btn-sm {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tools-footer {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 50;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">⏱️ 本当の「実質時給」チェッカー</h1>
+        <p class="brand-sub">通勤・支度・仕事関連の出費まで含めた「リアルな1時間の価値」を1画面で見える化</p>
+      </div>
+      <span class="privacy-badge">🔒 登録不要・外部送信ゼロ</span>
+    </header>
+
+    <div class="preset-strip" aria-label="働き方プリセット">
+      <span class="preset-label">💡 働き方モデルで試す：</span>
+      <button type="button" class="preset-chip" data-preset="commute">🚃 通勤あり会社員</button>
+      <button type="button" class="preset-chip" data-preset="remote">💻 フルリモート会社員</button>
+      <button type="button" class="preset-chip" data-preset="overtime">👔 残業多めタイプ</button>
+      <button type="button" class="preset-chip" data-preset="short">🏡 時短・パート勤務</button>
+    </div>
+
+    <main class="main-grid">
+      <!-- Left: Inputs -->
+      <section class="card" aria-label="収入と拘束時間の入力">
+        <h2 class="card-title">1. 収入と「隠れ拘束時間」を入力</h2>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="lbl" for="monthlyNet">毎月の手取り収入（万円）</label>
+            <input type="number" id="monthlyNet" min="1" max="500" step="0.5" value="28" />
+          </div>
+          <div class="field-group">
+            <label class="lbl" for="yearlyBonus">年間ボーナス手取り（万円）</label>
+            <input type="number" id="yearlyBonus" min="0" max="1000" step="5" value="60" />
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="lbl" for="workDays">月の出勤・稼働日数（日）</label>
+            <input type="number" id="workDays" min="1" max="31" step="1" value="20" />
+          </div>
+          <div class="field-group">
+            <label class="lbl" for="baseHours">1日の所定労働（時間）</label>
+            <input type="number" id="baseHours" min="1" max="16" step="0.5" value="8" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="lbl" for="overtimeHours">
+            <span>1日の平均残業（時間）</span>
+            <span class="lbl-val" id="overtimeVal">1.0時間 / 日</span>
+          </label>
+          <input type="range" id="overtimeHours" min="0" max="5" step="0.5" value="1" />
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-title">🔍 見落としがちな「隠れ時間・隠れ出費」</div>
+
+          <div class="field-group">
+            <label class="lbl" for="commuteMin">
+              <span>往復の通勤時間（分 / 日）</span>
+              <span class="lbl-val" id="commuteVal">80分（片道40分）</span>
+            </label>
+            <input type="range" id="commuteMin" min="0" max="240" step="10" value="80" />
+          </div>
+
+          <div class="field-group">
+            <label class="lbl" for="prepMin">
+              <span>出社前の支度・着替え等（分 / 日）</span>
+              <span class="lbl-val" id="prepVal">30分</span>
+            </label>
+            <input type="range" id="prepMin" min="0" max="120" step="5" value="30" />
+          </div>
+
+          <div class="field-group">
+            <label class="lbl" for="workCost">仕事のための月間出費（ランチ・服・カフェ等／円）</label>
+            <input type="number" id="workCost" min="0" max="300000" step="1000" value="15000" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Results -->
+      <section class="card" aria-label="実質時給の診断結果">
+        <h2 class="card-title">2. あなたのリアルな1時間の価値</h2>
+
+        <div class="result-hero">
+          <div class="hero-compare">
+            <div>
+              <div class="hero-col-lbl">所定労働だけの時給</div>
+              <div class="nominal-val" id="nominalWage">¥2,063</div>
+            </div>
+            <div class="hero-arrow">➔</div>
+            <div>
+              <div class="hero-col-lbl">本当の実質時給</div>
+              <div class="real-val" id="realWage">¥1,472</div>
+            </div>
+          </div>
+          <div class="drop-banner" id="dropBanner">
+            隠れ時間と出費を含めると、見かけの時給より <strong>28.6%（¥591/時）ダウン</strong> しています。
+          </div>
+        </div>
+
+        <div class="stack-wrap">
+          <div class="stack-bar">
+            <div class="seg-base" id="segBase" style="width:74%;"></div>
+            <div class="seg-over" id="segOver" style="width:9%;"></div>
+            <div class="seg-hidden" id="segHidden" style="width:17%;"></div>
+          </div>
+          <div class="stack-legend">
+            <span><span class="dot" style="background:#4f46e5;"></span>所定労働 <strong id="legBase">160h</strong></span>
+            <span><span class="dot" style="background:#f59e0b;"></span>残業 <strong id="legOver">20h</strong></span>
+            <span><span class="dot" style="background:#f43f5e;"></span>通勤・支度 <strong id="legHidden">36.7h</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-lbl">1分あたりの価値</span>
+            <span class="kpi-val" id="perMinVal">約25円 / 分</span>
+            <span class="kpi-sub" id="tenMinSub">10分 ＝ 約245円</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-lbl">隠れ拘束時間（月）</span>
+            <span class="kpi-val" id="hiddenHoursVal">36.7時間</span>
+            <span class="kpi-sub" id="hiddenYearSub">年間 約18.3日分（24h換算）</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-lbl">実質月収（ボーナス割込）</span>
+            <span class="kpi-val" id="netMonthlyVal">¥315,000</span>
+            <span class="kpi-sub" id="totalHoursSub">月間総拘束 216.7時間</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-primary" id="copyResultBtn">📋 実質時給の結果をコピー</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Time vs Money Judge Board -->
+    <section class="card" aria-label="時短・節約の損得ジャッジ">
+      <h2 class="card-title">⚖️ あなたの実質時給で見る「時短 vs 節約」損得ジャッジ</h2>
+      <div class="judge-grid" id="judgeGrid"></div>
+
+      <div class="custom-judge">
+        <div class="custom-inputs">
+          <span>🔍 自由チェック：</span>
+          <input type="number" id="customCost" min="0" step="100" value="500" />
+          <span>円払って</span>
+          <input type="number" id="customMin" min="1" step="5" value="25" />
+          <span>分浮くなら？</span>
+        </div>
+        <div class="custom-verdict" id="customVerdict">🟢 お得！お金で時間を買う価値あり</div>
+      </div>
+    </section>
+
+    <footer class="tools-footer">
+      <div style="font-size:12px; font-weight:800; color:var(--text-sub);">
+        💾 入力値はブラウザ内に自動保存されます（外部送信ゼロ／スマホ⇔PC移行用JSON対応）
+      </div>
+      <div class="footer-btns">
+        <button type="button" class="btn-sm" id="exportJsonBtn">⬇ 設定保存（JSON）</button>
+        <button type="button" class="btn-sm" id="importJsonBtn">⬆ 設定復元（JSON）</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'joshtech_real_hourly_wage_v1';
+      const $ = (id) => document.getElementById(id);
+
+      const PRESETS = {
+        commute: { monthlyNet: 28, yearlyBonus: 60, workDays: 20, baseHours: 8, overtimeHours: 1, commuteMin: 80, prepMin: 30, workCost: 15000 },
+        remote: { monthlyNet: 28, yearlyBonus: 60, workDays: 20, baseHours: 8, overtimeHours: 1, commuteMin: 0, prepMin: 10, workCost: 3000 },
+        overtime: { monthlyNet: 35, yearlyBonus: 100, workDays: 21, baseHours: 8, overtimeHours: 2.5, commuteMin: 90, prepMin: 30, workCost: 25000 },
+        short: { monthlyNet: 15, yearlyBonus: 20, workDays: 18, baseHours: 6, overtimeHours: 0, commuteMin: 40, prepMin: 20, workCost: 6000 }
+      };
+
+      const defaultState = Object.assign({ customCost: 500, customMin: 25 }, PRESETS.commute);
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, defaultState);
+          return Object.assign({}, defaultState, JSON.parse(raw));
+        } catch (e) {
+          return Object.assign({}, defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._tid);
+        t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function yen(n) {
+        return '¥' + Math.round(n).toLocaleString('ja-JP');
+      }
+
+      function calcAll() {
+        const monthlyIncome = (Math.max(0, Number(state.monthlyNet) || 0) * 10000) + ((Math.max(0, Number(state.yearlyBonus) || 0) * 10000) / 12);
+        const workCost = Math.max(0, Number(state.workCost) || 0);
+        const netMonthly = Math.max(0, monthlyIncome - workCost);
+
+        const days = Math.max(1, Number(state.workDays) || 20);
+        const baseH = Math.max(1, Number(state.baseHours) || 8) * days;
+        const overH = Math.max(0, Number(state.overtimeHours) || 0) * days;
+        const hiddenH = ((Math.max(0, Number(state.commuteMin) || 0) + Math.max(0, Number(state.prepMin) || 0)) / 60) * days;
+        const totalH = Math.max(1, baseH + overH + hiddenH);
+
+        const nominalWage = monthlyIncome / Math.max(1, baseH);
+        const realWage = netMonthly / totalH;
+        const dropYen = Math.max(0, nominalWage - realWage);
+        const dropPct = nominalWage > 0 ? (dropYen / nominalWage) * 100 : 0;
+
+        return { monthlyIncome, netMonthly, baseH, overH, hiddenH, totalH, nominalWage, realWage, dropYen, dropPct };
+      }
+
+      function syncInputs() {
+        $('monthlyNet').value = state.monthlyNet;
+        $('yearlyBonus').value = state.yearlyBonus;
+        $('workDays').value = state.workDays;
+        $('baseHours').value = state.baseHours;
+        $('overtimeHours').value = state.overtimeHours;
+        $('commuteMin').value = state.commuteMin;
+        $('prepMin').value = state.prepMin;
+        $('workCost').value = state.workCost;
+        $('customCost').value = state.customCost;
+        $('customMin').value = state.customMin;
+      }
+
+      function render() {
+        const m = calcAll();
+
+        $('overtimeVal').textContent = Number(state.overtimeHours).toFixed(1) + '時間 / 日';
+        $('commuteVal').textContent = state.commuteMin + '分（片道' + Math.round(state.commuteMin / 2) + '分）';
+        $('prepVal').textContent = state.prepMin + '分';
+
+        $('nominalWage').textContent = yen(m.nominalWage);
+        $('realWage').textContent = yen(m.realWage);
+        $('dropBanner').innerHTML = '隠れ時間と出費を含めると、所定労働だけの時給より <strong>' + m.dropPct.toFixed(1) + '%（' + yen(m.dropYen) + '/時）ダウン</strong> しています。';
+
+        const basePct = (m.baseH / m.totalH) * 100;
+        const overPct = (m.overH / m.totalH) * 100;
+        const hiddenPct = Math.max(0, 100 - basePct - overPct);
+        $('segBase').style.width = basePct.toFixed(1) + '%';
+        $('segOver').style.width = overPct.toFixed(1) + '%';
+        $('segHidden').style.width = hiddenPct.toFixed(1) + '%';
+        $('legBase').textContent = m.baseH.toFixed(0) + 'h';
+        $('legOver').textContent = m.overH.toFixed(1) + 'h';
+        $('legHidden').textContent = m.hiddenH.toFixed(1) + 'h';
+
+        const perMin = m.realWage / 60;
+        $('perMinVal').textContent = '約' + Math.round(perMin) + '円 / 分';
+        $('tenMinSub').textContent = '10分 ＝ 約' + Math.round(perMin * 10).toLocaleString('ja-JP') + '円';
+        $('hiddenHoursVal').textContent = m.hiddenH.toFixed(1) + '時間';
+        $('hiddenYearSub').textContent = '年間 約' + ((m.hiddenH * 12) / 24).toFixed(1) + '日分（24h換算）';
+        $('netMonthlyVal').textContent = yen(m.netMonthly);
+        $('totalHoursSub').textContent = '月間総拘束 ' + m.totalH.toFixed(1) + '時間';
+
+        const scenarios = [
+          {
+            name: '🛒 100円安いスーパーへ往復30分',
+            cost: 100,
+            min: 30,
+            isSaveAction: true
+          },
+          {
+            name: '🚕 疲れた日にタクシーで20分短縮（+900円）',
+            cost: 900,
+            min: 20,
+            isSaveAction: false
+          },
+          {
+            name: '🍽 食洗機・ロボット掃除機（1日20分浮く・1日約55円）',
+            cost: 55,
+            min: 20,
+            isSaveAction: false
+          },
+          {
+            name: '🛵 デリバリー手数料450円で買い物・調理30分浮く',
+            cost: 450,
+            min: 30,
+            isSaveAction: false
+          }
+        ];
+
+        const grid = $('judgeGrid');
+        grid.innerHTML = '';
+        scenarios.forEach((sc) => {
+          const timeVal = perMin * sc.min;
+          let worth;
+          let badge;
+          let desc;
+          if (sc.isSaveAction) {
+            worth = sc.cost >= timeVal;
+            badge = worth ? '🟢 行く価値あり' : '🔴 実は時間負け';
+            desc = 'あなたの' + sc.min + '分は 約' + Math.round(timeVal).toLocaleString('ja-JP') + '円相当。' +
+              (worth ? '節約額の方が大きいです。' : '100円のために' + Math.round(timeVal).toLocaleString('ja-JP') + '円分の時間を使っています。');
+          } else {
+            worth = timeVal >= sc.cost;
+            badge = worth ? '🟢 時間を買う価値あり' : '🔴 ちょっと割高';
+            desc = '浮く' + sc.min + '分 ＝ 約' + Math.round(timeVal).toLocaleString('ja-JP') + '円相当（出費 ' + sc.cost + '円）。' +
+              (worth ? '実質時給で見るとプラスです！' : '急ぎや疲労時以外は節約寄りがお得。');
+          }
+
+          const div = document.createElement('div');
+          div.className = 'judge-item ' + (worth ? 'worth' : 'skip');
+          div.innerHTML =
+            '<div class="judge-top">' +
+              '<span class="judge-name">' + sc.name + '</span>' +
+              '<span class="judge-badge">' + badge + '</span>' +
+            '</div>' +
+            '<div class="judge-desc">' + desc + '</div>';
+          grid.appendChild(div);
+        });
+
+        const cCost = Math.max(0, Number(state.customCost) || 0);
+        const cMin = Math.max(1, Number(state.customMin) || 1);
+        const cTimeVal = perMin * cMin;
+        if (cTimeVal >= cCost) {
+          $('customVerdict').textContent = '🟢 お得！（' + cMin + '分 ＝ 約' + Math.round(cTimeVal).toLocaleString('ja-JP') + '円相当 ＞ 出費' + cCost.toLocaleString('ja-JP') + '円）';
+          $('customVerdict').style.color = '#059669';
+        } else {
+          $('customVerdict').textContent = '🔴 割高かも（' + cMin + '分 ＝ 約' + Math.round(cTimeVal).toLocaleString('ja-JP') + '円相当 ＜ 出費' + cCost.toLocaleString('ja-JP') + '円）';
+          $('customVerdict').style.color = '#e11d48';
+        }
+      }
+
+      function copyResult() {
+        const m = calcAll();
+        const text = [
+          '【本当の「実質時給」チェック結果】',
+          '所定労働だけの時給：' + yen(m.nominalWage),
+          '本当の実質時給：' + yen(m.realWage) + '（' + m.dropPct.toFixed(1) + '%ダウン）',
+          '1分あたりの価値：約' + Math.round(m.realWage / 60) + '円 / 分',
+          '月の隠れ拘束時間（通勤・支度）：' + m.hiddenH.toFixed(1) + '時間（年間 約' + ((m.hiddenH * 12) / 24).toFixed(1) + '日分）'
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('診断結果をコピーしました'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('診断結果をコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'real_hourly_wage_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('設定をJSONで保存しました');
+      }
+
+      function importJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || typeof parsed.monthlyNet === 'undefined') {
+              showToast('形式が一致しませんでした');
+              return;
+            }
+            state = Object.assign({}, defaultState, parsed);
+            saveState();
+            syncInputs();
+            render();
+            showToast('設定を復元しました');
+          } catch (e) {
+            showToast('JSONの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function init() {
+        syncInputs();
+        render();
+
+        document.querySelectorAll('.preset-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS[btn.dataset.preset];
+            if (!p) return;
+            state = Object.assign({}, state, p);
+            saveState();
+            syncInputs();
+            render();
+            showToast(btn.textContent + ' を読み込みました');
+          });
+        });
+
+        ['monthlyNet', 'yearlyBonus', 'workDays', 'baseHours', 'overtimeHours', 'commuteMin', 'prepMin', 'workCost', 'customCost', 'customMin'].forEach((id) => {
+          $(id).addEventListener('input', (e) => {
+            state[id] = Number(e.target.value) || 0;
+            saveState();
+            render();
+          });
+        });
+
+        $('copyResultBtn').addEventListener('click', copyResult);
+        $('exportJsonBtn').addEventListener('click', exportJson);
+        $('importJsonBtn').addEventListener('click', () => $('importFileInput').click());
+        $('importFileInput').addEventListener('change', (e) => {
+          importJson(e.target.files[0]);
+          e.target.value = '';
+        });
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
