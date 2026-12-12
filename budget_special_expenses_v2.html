@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>イベント＆欲しいもの「赤字ゼロ積立」ボード｜AI実践ツール研究所</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --border: #e5e9f0;
+      --text: #1e293b;
+      --sub: #64748b;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #e6fffa;
+      --primary-border: #99f6e4;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.045);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Compact Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--sub); margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .year-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .year-control select {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .wrap { max-width: 760px; margin: 18px auto 56px; padding: 0 14px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+    .btn-lg { padding: 13px 22px; font-size: 15px; border-radius: 14px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-dark); }
+    .btn-soft:hover { background: #ccfbf1; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--sub); }
+    .btn-ghost:hover { background: var(--soft); color: var(--text); }
+
+    /* Purpose Intro Banner */
+    .purpose-box {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1px solid #ccfbf1;
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+    }
+    .purpose-kicker { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); margin: 0 0 4px; }
+    .purpose-title { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 10px; line-height: 1.45; }
+    .benefit-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .benefit-pills { grid-template-columns: 1fr; gap: 6px; } }
+    .benefit-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(13, 148, 136, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .benefit-pill span { display: block; font-size: 11px; font-weight: 600; color: var(--sub); margin-top: 2px; }
+
+    /* Concrete Action Rule Box */
+    .action-rule-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .state-danger .action-rule-box { border-color: var(--danger-border); background: #fffafa; }
+    .action-rule-label { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); }
+    .state-danger .action-rule-label { color: var(--danger); }
+    .action-rule-main { font-size: 14.5px; font-weight: 800; color: var(--text); line-height: 1.45; }
+
+    /* ================= WIZARD VIEW ================= */
+    .wizard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px 22px;
+      margin-bottom: 16px;
+    }
+    .wiz-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .wiz-step-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .wiz-bar-track { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .wiz-bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #14b8a6); border-radius: 999px; transition: width 0.25s ease; }
+    .wiz-q { margin: 0 0 6px; font-size: clamp(19px, 3.2vw, 23px); font-weight: 800; line-height: 1.35; }
+    .wiz-hint { margin: 0 0 18px; font-size: 13.5px; color: var(--sub); }
+
+    /* Choice Cards */
+    .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .choice-grid { grid-template-columns: 1fr; } }
+    .choice-card {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 15px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .choice-card:hover { border-color: #99f6e4; background: #f8fffe; }
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.12);
+    }
+    .choice-emoji { font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+    .choice-title { font-size: 14.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .choice-sub { font-size: 12px; color: var(--sub); line-height: 1.45; }
+
+    /* Toggle List */
+    .toggle-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      transition: all 0.15s ease;
+    }
+    .toggle-row.on { border-color: var(--primary); background: var(--primary-soft); }
+    .toggle-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+    .toggle-check { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .toggle-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .toggle-meta { font-size: 11.5px; color: var(--sub); }
+    .toggle-amt-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 4px 8px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .toggle-amt-wrap input {
+      width: 84px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: right;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .toggle-amt-wrap span { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+
+    /* Q4 Plan Cards (4-option grid) */
+    .q-section { background: var(--bg); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .q-section-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; }
+    .pill-choice-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .pill-choice {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .pill-choice.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .inline-num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 520px) { .inline-num-grid { grid-template-columns: 1fr; } }
+
+    .plan-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) { .plan-grid-4 { grid-template-columns: 1fr; } }
+    .plan-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .plan-card:hover { border-color: #99f6e4; }
+    .plan-card.rec, .plan-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.1);
+    }
+    .plan-name { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
+    .plan-detail { font-size: 12px; color: var(--sub); margin: 0; line-height: 1.45; }
+    .plan-price { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .sub-config-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .note-muted { font-size: 12px; color: var(--sub); margin: 6px 0 0; line-height: 1.5; }
+
+    .wiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ================= BOARD VIEW ================= */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-card.state-danger { border-color: var(--danger-border); background: linear-gradient(180deg, #fff5f6 0%, #ffffff 65%); }
+    .hero-card.state-ok { border-color: var(--ok-border); background: linear-gradient(180deg, #f0fdf8 0%, #ffffff 65%); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .state-danger .status-pill { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .state-ok .status-pill { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .hero-headline { margin: 0 0 4px; font-size: clamp(18px, 3vw, 22px); font-weight: 800; line-height: 1.35; }
+    .hero-desc { margin: 0; font-size: 13px; color: var(--sub); }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 520px) { .hero-stats { grid-template-columns: 1fr; gap: 8px; } }
+    .mini-stat { background: var(--bg); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+    @media (max-width: 520px) { .mini-stat { flex-direction: row; justify-content: space-between; align-items: center; } }
+    .mini-stat-label { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .mini-stat-val { font-size: 17px; font-weight: 800; color: var(--text); }
+    .mini-stat-val.neg { color: var(--danger); }
+    .mini-stat-val.pos { color: var(--ok); }
+
+    .step-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .step-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 11px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .step-btn.active { background: #0f172a; border-color: #0f172a; color: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14); }
+    .step-num { font-size: 10.5px; font-weight: 800; opacity: 0.7; }
+    .step-label { font-size: 13px; font-weight: 800; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .card-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--sub); }
+
+    .month-group { margin-bottom: 14px; }
+    .month-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sub);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .expense-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      margin-bottom: 6px;
+    }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .row-check { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .row-info { min-width: 0; }
+    .row-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 11.5px; color: var(--sub); }
+    .row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .row-amt { font-size: 15px; font-weight: 800; margin-right: 4px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--sub);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .icon-btn.del:hover { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Sliders */
+    .slider-block { background: var(--bg); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .slider-label { font-size: 13.5px; font-weight: 800; }
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 4px 8px;
+      gap: 4px;
+    }
+    .num-pill input {
+      width: 96px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: right;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .num-pill span { font-size: 12px; font-weight: 700; color: var(--sub); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+    details.subtle-details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+    details.subtle-details summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.subtle-details summary::-webkit-details-marker { display: none; }
+    .details-body { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .details-body { grid-template-columns: 1fr; } }
+
+    .chart-wrap { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+    .chart-svg { width: 100%; min-width: 500px; height: auto; display: block; }
+
+    .plan-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 680px) { .plan-list { grid-template-columns: 1fr; } }
+
+    .month-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .month-table th, .month-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    .month-table th:first-child, .month-table td:first-child { text-align: left; }
+    .month-table th { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+    .month-table tr.deficit-row td { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+
+    .cat-row { margin-bottom: 10px; }
+    .cat-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 9px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 999px; }
+
+    /* Fields & Modals */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--sub); }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .privacy-foot { text-align: center; font-size: 12px; color: var(--sub); margin-top: 18px; }
+    .hidden { display: none !important; }
+
+    .bonus-notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0c4a6e;
+    }
+    .bonus-notice.is-amber {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .bonus-notice.is-ok {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .bonus-notice strong { font-weight: 800; }
+
+    .reset-zone {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .reset-zone-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+    .btn-danger-outline:hover {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .saved-summary-line {
+      font-size: 12px;
+      color: #475569;
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+    .saved-list-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .saved-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+    }
+    .saved-list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .saved-list-item:first-child { padding-top: 0; }
+    .saved-yr-tag {
+      font-weight: 800;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .saved-cur-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .reset-opt {
+      display: block;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+    }
+    .reset-opt.selected {
+      border-color: #f43f5e;
+      background: #fff1f2;
+    }
+    .reset-opt-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .reset-opt-desc {
+      font-size: 12px;
+      color: #64748b;
+      margin: 4px 0 0 24px;
+      line-height: 1.5;
+    }
+    .reset-year-picker {
+      margin: 8px 0 0 24px;
+    }
+    .reset-year-picker select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+      color: #0f172a;
+    }
+    .btn-danger-solid {
+      background: #e11d48;
+      color: #fff;
+      border: 1px solid #be123c;
+    }
+    .btn-danger-solid:hover {
+      background: #be123c;
+    }
+
+    .row-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 11.5px; color: var(--sub); }
+    .row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .row-amt { font-size: 15px; font-weight: 800; margin-right: 4px; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--sub);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .icon-btn.del:hover { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Sliders */
+    .slider-block { background: var(--bg); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .slider-label { font-size: 13.5px; font-weight: 800; }
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 4px 8px;
+      gap: 4px;
+    }
+    .num-pill input {
+      width: 96px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: right;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .num-pill span { font-size: 12px; font-weight: 700; color: var(--sub); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+
+    details.subtle-details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+    details.subtle-details summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.subtle-details summary::-webkit-details-marker { display: none; }
+    .details-body { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .details-body { grid-template-columns: 1fr; } }
+
+    .chart-wrap { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+    .chart-svg { width: 100%; min-width: 500px; height: auto; display: block; }
+
+    .plan-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 680px) { .plan-list { grid-template-columns: 1fr; } }
+
+    .month-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .month-table th, .month-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    .month-table th:first-child, .month-table td:first-child { text-align: left; }
+    .month-table th { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+    .month-table tr.deficit-row td { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+
+    .cat-row { margin-bottom: 10px; }
+    .cat-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 9px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 999px; }
+
+    /* Fields & Modals */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--sub); }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .privacy-foot { text-align: center; font-size: 12px; color: var(--sub); margin-top: 18px; }
+    .hidden { display: none !important; }
+
+    .bonus-notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0c4a6e;
+    }
+    .bonus-notice.is-amber {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .bonus-notice.is-ok {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .bonus-notice strong { font-weight: 800; }
+
+    .reset-zone {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .reset-zone-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+    .btn-danger-outline:hover {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .saved-summary-line {
+      font-size: 12px;
+      color: #475569;
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+    .saved-list-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .saved-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+    }
+    .saved-list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .saved-list-item:first-child { padding-top: 0; }
+    .saved-yr-tag {
+      font-weight: 800;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .saved-cur-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .reset-opt {
+      display: block;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+    }
+    .reset-opt.selected {
+      border-color: #f43f5e;
+      background: #fff1f2;
+    }
+    .reset-opt-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .reset-opt-desc {
+      font-size: 12px;
+      color: #64748b;
+      margin: 4px 0 0 24px;
+      line-height: 1.5;
+    }
+    .reset-year-picker {
+      margin: 8px 0 0 24px;
+    }
+    .reset-year-picker select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+      color: #0f172a;
+    }
+    .btn-danger-solid {
+      background: #e11d48;
+      color: #fff;
+      border: 1px solid #be123c;
+    }
+    .btn-danger-solid:hover {
+      background: #be123c;
+    }
+
+    .paid-progress-box {
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .paid-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #115e59;
+      margin-bottom: 7px;
+    }
+    .paid-progress-track {
+      height: 7px;
+      background: #ccfbf1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .paid-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .paid-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      text-decoration: none;
+    }
+    .expense-row.paid .paid-tag { text-decoration: none; }
+    .row-title {
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .action-rule-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .btn-copy-rule {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      background: #fff;
+      color: #0f766e;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy-rule:hover { background: #f0fdfa; border-color: #14b8a6; }
+    .plan-chips-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .plan-chips-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+    .plan-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .plan-chips-grid { gap: 6px; }
+    }
+    .plan-chip-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 3px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .plan-chip-btn:hover { border-color: #99f6e4; background: #f8fafc; }
+    .plan-chip-btn.active {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.12);
+    }
+    .plan-chip-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .plan-chip-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f766e;
+      line-height: 1.2;
+    }
+    .plan-chip-sub {
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.3;
+    }
+    .plan-chip-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: #0d9488;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .wiz-restore-bar {
+      margin-top: 12px;
+      text-align: center;
+    }
+    .wiz-restore-link {
+      background: none;
+      border: none;
+      color: #0f766e;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 4px 8px;
+      font-family: inherit;
+    }
+    .wiz-restore-link:hover { color: #115e59; }
+
+    @media print {
+      .no-print, .header, .step-nav, #wizardView { display: none !important; }
+      #boardView { display: block !important; }
+      .panel { display: block !important; }
+      body { background: #fff; }
+      .card, .hero-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🗓️</div>
+        <div>
+          <h1 class="brand-title">イベント＆欲しいもの積立ボード</h1>
+          <p class="brand-sub">旅行・欲しいもの・税金まで、1年まとめて赤字ゼロで叶える</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-soft btn-sm hidden" id="btnReopenWizard" type="button">🧭 質問で作り直す</button>
+        <div class="year-control">
+          <span style="font-size:11.5px;font-weight:700;color:#64748b;">対象年</span>
+          <select id="yearSelect" aria-label="対象年を選択"></select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ==================== GUIDED WIZARD VIEW (5 STEPS) ==================== -->
+    <section id="wizardView">
+      <div class="wizard-card">
+        <div class="wiz-progress-row">
+          <span class="wiz-step-badge" id="wizStepBadge">質問 1 / 5</span>
+          <button class="btn btn-ghost btn-sm" id="btnSkipWizard" type="button">📂 JSONから復元</button>
+        </div>
+        <div class="wiz-bar-track">
+          <div class="wiz-bar-fill" id="wizBarFill" style="width:20%;"></div>
+        </div>
+
+        <!-- Q1: Lifestyle -->
+        <div class="wiz-step" id="wiz-q1">
+          <div class="purpose-box">
+            <p class="purpose-kicker">💡 このツールでできること（約1分・5つの質問）</p>
+            <p class="purpose-title">「欲しいもの・旅行（攻め）」も「税金・車検（守り）」も、1年まとめて赤字ゼロでやり過ごす積立計画を作ります。</p>
+            <div class="benefit-pills">
+              <div class="benefit-pill">🎯 毎月の正解額がわかる<span>全部叶えるためにいくら先取りすればいいか自動算出</span></div>
+              <div class="benefit-pill">⚠️ ピンチ月を先に発見<span>出費が重なって資金不足になる月をグラフで警告</span></div>
+              <div class="benefit-pill">🔄 途中からの見直しOK<span>欲しいもの追加や予定外の出費も今月から立て直し</span></div>
+            </div>
+          </div>
+          <div class="bonus-notice is-ok hidden" id="wizCarryBanner" style="margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="wizCarryText"></span>
+            <button class="btn btn-primary btn-sm" id="btnWizCarryPrev" type="button">📋 前年から引き継いで作成</button>
+          </div>
+          <h2 class="wiz-q">Q1. <span class="js-year">2027</span>年の暮らしに近いタイプを選んでください</h2>
+          <p class="wiz-hint">選んだタイプに合わせて、次の画面の候補を自動で下書きします（あとで自由にON/OFFできます）。</p>
+          <div class="choice-grid" id="q1Choices">
+            <button class="choice-card selected" data-wiz-type="family" type="button">
+              <span class="choice-emoji">👨‍👩‍👧</span>
+              <div>
+                <div class="choice-title">子育て世帯（イベント＋車あり）</div>
+                <div class="choice-sub">家族旅行・欲しい家電から、自動車税・車検・新学期までまとめて管理</div>
+              </div>
+            </button>
+            <button class="choice-card" data-wiz-type="couple" type="button">
+              <span class="choice-emoji">✈️</span>
+              <div>
+                <div class="choice-title">ふたり暮らし（共働き・シニア／旅行派）</div>
+                <div class="choice-sub">旅行・欲しいもの・記念日・年払いなど（年金生活の方にも対応）</div>
+              </div>
+            </button>
+            <button class="choice-card" data-wiz-type="single" type="button">
+              <span class="choice-emoji">🎯</span>
+              <div>
+                <div class="choice-title">一人暮らし（欲しいもの＆推し活）</div>
+                <div class="choice-sub">欲しい買い物・推し活や旅行・帰省・年払いサブスクを無理なく叶える</div>
+              </div>
+            </button>
+            <button class="choice-card" data-wiz-type="empty" type="button">
+              <span class="choice-emoji">✨</span>
+              <div>
+                <div class="choice-title">自分でゼロから選ぶ</div>
+                <div class="choice-sub">次の画面で「欲しいもの」と「予定イベント」だけチェックして作成</div>
+              </div>
+            </button>
+          </div>
+          <div class="wiz-restore-bar">
+            <button class="wiz-restore-link" id="btnWizImportJson" type="button">📂 バックアップ（JSON）をお持ちの方はこちらから復元</button>
+          </div>
+        </div>
+
+        <!-- Q2: Goals & Wants (攻め) -->
+        <div class="wiz-step hidden" id="wiz-q2">
+          <h2 class="wiz-q">Q2. <span class="js-year">2027</span>年に叶えたい「欲しいもの・旅行・目標」はありますか？</h2>
+          <p class="wiz-hint">まずはワクワクする目標から！当てはまるものにチェックを入れ、予算が違うものは右の金額を書き換えてください。</p>
+          <div class="toggle-list" id="q2GoalList"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button class="btn btn-soft btn-sm" id="btnWizAddGoal" type="button">＋ 欲しいもの・目標を追加</button>
+            <div class="tabular" style="font-size:14px;font-weight:800;">
+              目標の合計：<span id="q2GoalTotal" style="color:var(--primary-dark);">¥0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3: Fixed / Special Expenses (守り) -->
+        <div class="wiz-step hidden" id="wiz-q3">
+          <h2 class="wiz-q">Q3. 忘れると家計が崩れる「税金・車検・年中行事」を選びましょう</h2>
+          <p class="wiz-hint">ここも一緒に組み込んでおくと、急な請求でせっかくの欲しいもの予算が崩れずに済みます。</p>
+          <div class="toggle-list" id="q3FixedList"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button class="btn btn-soft btn-sm" id="btnWizAddFixed" type="button">＋ 特別費・予定イベントを追加</button>
+            <div class="tabular" style="font-size:13.5px;font-weight:800;text-align:right;">
+              特別費の小計：<span id="q3FixedTotal">¥0</span><br>
+              <span style="color:var(--primary-dark);">Q2＋Q3 年間総合計：<span id="q3GrandTotal">¥0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4: Pick Saving Style (4 Choices, Zero Contradiction) -->
+        <div class="wiz-step hidden" id="wiz-q4">
+          <h2 class="wiz-q">Q4. どのスタイルで積み立てますか？（4択）</h2>
+          <p class="wiz-hint">選んだスタイルに合わせて、必要な入力欄だけが開きます。</p>
+
+          <div class="q-section" style="padding:12px 14px;">
+            <p class="q-section-title" style="margin-bottom:8px;">年初（1/1時点）に専用口座へ入れておけるスタート資金は？</p>
+            <div class="pill-choice-row" id="q4StartPills" style="margin-bottom:8px;">
+              <button class="pill-choice" data-start-preset="0" type="button">¥0から</button>
+              <button class="pill-choice" data-start-preset="30000" type="button">3万円</button>
+              <button class="pill-choice" data-start-preset="50000" type="button">5万円</button>
+              <button class="pill-choice" data-start-preset="100000" type="button">10万円</button>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <input id="wizStartBal" type="number" inputmode="numeric" min="0" step="1" class="tabular" placeholder="0" aria-label="年初スタート残高">
+            </div>
+          </div>
+
+          <div class="plan-grid-4" id="q4StyleGrid"></div>
+
+          <!-- Conditional Bonus Config (shown only for bonus or custom style) -->
+          <div class="sub-config-box hidden" id="q4BonusBox">
+            <p class="q-section-title" style="margin-bottom:8px;">🎁 ボーナスから回す金額を設定（6月・12月）</p>
+            <div class="pill-choice-row" id="q4BonusPills">
+              <button class="pill-choice" data-bonus-preset="50000" type="button">夏・冬 各5万円</button>
+              <button class="pill-choice" data-bonus-preset="100000" type="button">夏・冬 各10万円</button>
+              <button class="pill-choice" data-bonus-preset="150000" type="button">夏・冬 各15万円</button>
+            </div>
+            <div class="inline-num-grid">
+              <div class="field" style="margin-bottom:0;">
+                <label for="wizSummer">夏ボーナス補填（6月・円）</label>
+                <input id="wizSummer" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="wizWinter">冬ボーナス補填（12月・円）</label>
+                <input id="wizWinter" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+              </div>
+            </div>
+            <div class="bonus-notice hidden" id="q4BonusNotice"></div>
+          </div>
+
+          <!-- Conditional Custom Monthly Slider (shown only for custom style) -->
+          <div class="sub-config-box hidden" id="q4CustomBox">
+            <div class="slider-top">
+              <span class="slider-label">🎚️ 毎月の積立額を自分で決める</span>
+              <div class="num-pill">
+                <input id="wizMonthly" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+                <span>円/月</span>
+              </div>
+            </div>
+            <input id="wizMonthlyRange" type="range" min="0" max="150000" step="1000">
+          </div>
+
+          <p class="note-muted">
+            ※「赤字ゼロ最小額」は、1年で一番出費が重なる月（例：5月や8月）に口座残高がマイナスにならないための最低ラインです。そのため、後半の出費が少ない場合は12月末に翌年への繰り越しが残ります。
+          </p>
+        </div>
+
+        <!-- Q5: Final Review & Confirm -->
+        <div class="wiz-step hidden" id="wiz-q5">
+          <h2 class="wiz-q">Q5. おつかれさまでした！こちらの内容で確定しますか？</h2>
+          <p class="wiz-hint">「確定して保存」を押すとブラウザに自動保存され、毎月の積立調整や途中見直し・CSV出力ができるマイボードが開きます。</p>
+          <div class="hero-card state-ok" id="wizSummaryCard" style="margin-bottom:14px;">
+            <div class="status-pill" id="wizSumPill">✅ 全12ヶ月・赤字ゼロ</div>
+            <h3 class="hero-headline" id="wizSumHeadline" style="font-size:18px;"></h3>
+            <p class="hero-desc" id="wizSumDesc"></p>
+            <div class="action-rule-box">
+              <div class="action-rule-label" id="wizRuleLabel">📌 あなたがやること（これだけで1年間ずっと安心）</div>
+              <div class="action-rule-main tabular" id="wizRuleMain"></div>
+            </div>
+            <div class="hero-stats tabular">
+              <div class="mini-stat">
+                <span class="mini-stat-label"><span class="js-year">2027</span>年 目標＆イベント合計</span>
+                <span class="mini-stat-val" id="wizSumExp">¥0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">毎月の先取り積立</span>
+                <span class="mini-stat-val" id="wizSumMonthly">¥0 / 月</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">12月末の繰り越し</span>
+                <span class="mini-stat-val pos" id="wizSumEnd">¥0</span>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="wizChart" class="chart-svg" viewBox="0 0 720 220" role="img" aria-label="12ヶ月残高プレビュー"></svg>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation -->
+        <div class="wiz-footer">
+          <button class="btn btn-ghost" id="btnWizPrev" type="button">← 戻る</button>
+          <button class="btn btn-primary btn-lg" id="btnWizNext" type="button">次へ進む →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MY BOARD VIEW ==================== -->
+    <section id="boardView" class="hidden">
+      <section class="hero-card state-ok" id="heroCard">
+        <div class="hero-top">
+          <div style="flex:1;min-width:220px;">
+            <div class="status-pill" id="heroPill">✅ 赤字ゼロ</div>
+            <h2 class="hero-headline" id="heroHeadline">計算中...</h2>
+            <p class="hero-desc" id="heroDesc"></p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" class="no-print">
+            <button class="btn btn-primary" id="btnHeroAutoFix" type="button">✨ ワンタップで赤字ゼロにする</button>
+            <button class="btn btn-soft btn-sm" id="btnOpenReplan" type="button">🔄 途中から見直す</button>
+          </div>
+        </div>
+        <div class="action-rule-box">
+          <div class="action-rule-head">
+            <div class="action-rule-label" id="boardRuleLabel" style="margin:0;">📌 あなたがやること（これだけで全部叶う＆赤字ゼロ）</div>
+            <button class="btn-copy-rule no-print" id="btnCopyRule" type="button">📋 メモ・LINE用にコピー</button>
+          </div>
+          <div class="action-rule-main tabular" id="boardRuleMain"></div>
+        </div>
+        <div class="hero-stats tabular">
+          <div class="mini-stat">
+            <span class="mini-stat-label"><span class="js-year">2027</span>年 目標＆イベント合計</span>
+            <span class="mini-stat-val" id="statTotalExp">¥0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">毎月の積立設定</span>
+            <span class="mini-stat-val" id="statMonthly">¥0 / 月</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">年間の最低残高</span>
+            <span class="mini-stat-val" id="statMinBal">¥0</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="step-nav no-print" aria-label="マイボード切替">
+        <button class="step-btn active" data-step="1" type="button">
+          <span class="step-num">① 目標＆イベント</span>
+          <span class="step-label">追加・金額の編集</span>
+        </button>
+        <button class="step-btn" data-step="2" type="button">
+          <span class="step-num">② 残高チェック</span>
+          <span class="step-label">グラフ＆積立調整</span>
+        </button>
+        <button class="step-btn" data-step="3" type="button">
+          <span class="step-num">③ 家族共有・保管</span>
+          <span class="step-label">1年表＆CSV出力</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Expense List -->
+      <section class="panel active" id="step-1">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📋 <span class="js-year">2027</span>年の目標＆イベントリスト</h2>
+              <p class="card-sub">金額の変更は「✎」、予定から外す場合は「✕」でいつでも調整でき、積立額とグラフが即座に更新されます。</p>
+            </div>
+            <button class="btn btn-primary btn-sm no-print" id="btnOpenAddModal" type="button">＋ 目標・イベントを追加</button>
+          </div>
+          <div id="expenseListContainer"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px;" class="no-print">
+            <button class="btn btn-soft btn-sm" id="btnCopyPrevYear" type="button">📋 前年のデータをコピー</button>
+            <button class="btn btn-sm" data-go-step="2" type="button">グラフ＆積立調整を見る →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Graph & Sliders -->
+      <section class="panel" id="step-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📈 12ヶ月キャッシュフロー＆積立調整</h2>
+              <p class="card-sub">スライダーを動かすと残高グラフがリアルタイムに変わります。</p>
+            </div>
+            <button class="btn btn-soft btn-sm no-print" id="btnStep2AutoFix" type="button">🎯 最低必要額を自動セット</button>
+          </div>
+          <div class="slider-block">
+            <div class="slider-top">
+              <span class="slider-label">毎月の先取り積立額</span>
+              <div class="num-pill">
+                <input id="inputMonthly" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+                <span>円/月</span>
+              </div>
+            </div>
+            <input id="rangeMonthly" type="range" min="0" max="150000" step="1000">
+          </div>
+          <details class="subtle-details">
+            <summary>
+              <span>🎁 ボーナス補填・年初残高を調整する</span>
+              <span id="extraSummary" class="tabular" style="font-size:12px;color:#0f766e;"></span>
+            </summary>
+            <div class="details-body">
+              <div class="field" style="margin-bottom:0;">
+                <label for="inputStartBal">年初スタート残高（1/1時点）</label>
+                <input id="inputStartBal" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="inputSummerBonus">夏ボーナス補填（6月入金）</label>
+                <input id="inputSummerBonus" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="inputWinterBonus">冬ボーナス補填（12月入金）</label>
+                <input id="inputWinterBonus" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+              </div>
+            </div>
+          </details>
+          <div class="chart-wrap">
+            <svg id="cashflowChart" class="chart-svg" viewBox="0 0 720 248" role="img" aria-label="12ヶ月口座残高推移グラフ"></svg>
+          </div>
+          <div class="plan-chips-wrap no-print">
+            <p class="plan-chips-label">🧮 ワンタップでおすすめ積立プランを比較（グラフが即座に切り替わります）</p>
+            <div class="plan-chips-grid" id="planList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Annual Table & Export -->
+      <section class="panel" id="step-3">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">📅 <span class="js-year">2027</span>年 12ヶ月キャッシュフロー一覧</h2>
+              <p class="card-sub">月ごとの入金・支出・月末残高の一覧です。</p>
+            </div>
+            <span class="tabular" id="paidSummaryBadge" style="font-size:12.5px;font-weight:700;color:#0f766e;"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="month-table tabular">
+              <thead>
+                <tr><th>月</th><th>積立＋賞与</th><th>目標・イベント支出</th><th>月末残高</th></tr>
+              </thead>
+              <tbody id="monthTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">📊 カテゴリ別の割合</h2></div>
+          <div id="catBars"></div>
+        </div>
+
+        <div class="card no-print">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">💾 書き出し・バックアップ</h2>
+              <p class="card-sub">Excel用CSV出力・印刷/PDF保存・スマホ⇔PC移行用のJSONバックアップが使えます。</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-sm" id="btnExportCsv" type="button">📥 CSV出力（Excel対応）</button>
+            <button class="btn btn-sm" id="btnPrint" type="button">🖨️ 印刷 / PDF保存</button>
+            <button class="btn btn-sm" id="btnExportJson" type="button">💾 全年データ保存（JSON）</button>
+            <button class="btn btn-sm" id="btnImportJson" type="button">📂 JSONから復元</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;">
+          </div>
+          <div class="reset-zone">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <p class="reset-zone-label" style="margin:0;">ブラウザ内の保存データ管理</p>
+              <button class="btn btn-sm btn-danger-outline" id="btnOpenResetModal" type="button">🗑️ データをリセット…</button>
+            </div>
+            <p class="saved-summary-line tabular" id="savedDataSummaryLine">保存中データを確認中...</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="privacy-foot">
+      🔒 入力データはすべてお使いのブラウザ内だけに保存され、外部へ一切送信されません。
+    </p>
+  </main>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-bg" id="itemModal">
+    <div class="modal">
+      <h3 id="itemModalTitle">＋ 目標・イベントを追加</h3>
+      <div id="quickPickSection">
+        <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px;">よくある項目からワンタップ入力：</div>
+        <div class="chip-grid" id="modalChips"></div>
+      </div>
+      <form id="itemForm">
+        <div class="row-2">
+          <div class="field">
+            <label for="fMonth">月</label>
+            <select id="fMonth">
+              <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+              <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+              <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+              <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCategory">カテゴリ</label>
+            <select id="fCategory">
+              <option value="欲しいもの・ご褒美">欲しいもの・ご褒美</option>
+              <option value="旅行・推し活・帰省">旅行・推し活・帰省</option>
+              <option value="イベント・贈答">イベント・贈答</option>
+              <option value="税金・公的手続き">税金・公的手続き</option>
+              <option value="車・交通">車・交通</option>
+              <option value="子ども・教育">子ども・教育</option>
+              <option value="年払い・保険">年払い・保険</option>
+              <option value="家電・メンテ">家電・メンテ</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fTitle">項目名</label>
+          <input id="fTitle" type="text" placeholder="例：欲しかった家電、夏休み旅行、自動車税" required maxlength="40">
+        </div>
+        <div class="field">
+          <label for="fAmount">金額（円・1円単位で自由に入力）</label>
+          <input id="fAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="30000" required class="tabular">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-sm" id="btnItemCancel" type="button">キャンセル</button>
+          <button class="btn btn-primary btn-sm" type="submit">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mid-Year Replan Modal -->
+  <div class="modal-bg" id="replanModal">
+    <div class="modal">
+      <h3>🔄 途中から積立計画を立て直す</h3>
+      <p style="font-size:13px;color:#64748b;margin:0 0 14px;">
+        予定外の出費や値上がりがあっても大丈夫。<strong>今月の実際の口座残高</strong>から、残りの月を赤字ゼロで乗り切る積立額を再計算します。
+      </p>
+      <div class="row-2">
+        <div class="field">
+          <label for="rpMonth">何月から見直す？</label>
+          <select id="rpMonth">
+            <option value="2">2月から（残り11ヶ月）</option>
+            <option value="3">3月から（残り10ヶ月）</option>
+            <option value="4">4月から（残り9ヶ月）</option>
+            <option value="5">5月から（残り8ヶ月）</option>
+            <option value="6" selected>6月から（残り7ヶ月）</option>
+            <option value="7">7月から（残り6ヶ月）</option>
+            <option value="8">8月から（残り5ヶ月）</option>
+            <option value="9">9月から（残り4ヶ月）</option>
+            <option value="10">10月から（残り3ヶ月）</option>
+            <option value="11">11月から（残り2ヶ月）</option>
+            <option value="12">12月のみ（残り1ヶ月）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rpBal">その月初めの実際残高（円）</label>
+          <input id="rpBal" type="number" inputmode="numeric" step="1" class="tabular" placeholder="50000">
+        </div>
+      </div>
+      <div class="action-rule-box" style="margin:6px 0 14px;background:#f0fdfa;">
+        <div class="action-rule-label" id="rpPreviewLabel">🎯 残り期間を赤字ゼロにする必要積立額</div>
+        <div class="action-rule-main tabular" id="rpPreviewMain">計算中...</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;" id="rpPreviewSub"></div>
+      </div>
+      <div class="field">
+        <label for="rpMonthly">見直し後の毎月積立額（円/月・自由に変更OK）</label>
+        <input id="rpMonthly" type="number" inputmode="numeric" min="0" step="1" class="tabular">
+      </div>
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm hidden" id="btnReplanReset" type="button" style="color:#e11d48;">見直しを解除</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button class="btn btn-sm" id="btnReplanCancel" type="button">キャンセル</button>
+          <button class="btn btn-primary btn-sm" id="btnReplanApply" type="button">この見直しを反映する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Scope Modal -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal">
+      <h3>🗑️ 保存データのリセット</h3>
+      <p style="font-size:12.5px;color:#64748b;margin:0 0 8px;">
+        現在お使いのブラウザに保存されているデータ一覧です。内容を確認してからリセット範囲を選んでください。
+      </p>
+      <div class="saved-list-box tabular" id="resetSavedList"></div>
+
+      <label class="reset-opt selected" id="resetOptYear">
+        <div class="reset-opt-head">
+          <input type="radio" name="resetScope" value="year" checked>
+          <span>選んだ年だけリセットする</span>
+        </div>
+        <p class="reset-opt-desc">選んだ年の目標・イベント・積立設定だけを消去します（他の年のデータは残ります）。</p>
+        <div class="reset-year-picker">
+          <select id="resetTargetYear" aria-label="リセットする年を選択"></select>
+        </div>
+      </label>
+
+      <label class="reset-opt" id="resetOptAll">
+        <div class="reset-opt-head">
+          <input type="radio" name="resetScope" value="all">
+          <span>保存されている全データを完全初期化する</span>
+        </div>
+        <p class="reset-opt-desc">すべての年のデータをブラウザから消去し、購入直後の初期状態に戻します。</p>
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn btn-sm" id="btnResetModalCancel" type="button">キャンセル</button>
+        <button class="btn btn-danger-solid btn-sm" id="btnResetModalNext" type="button">最終確認へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">確認</h3>
+      <p id="confirmMsg" style="font-size:13.5px;color:#475569;margin:0 0 16px;"></p>
+      <div class="modal-actions">
+        <button class="btn btn-sm" id="confirmCancel" type="button">キャンセル</button>
+        <button class="btn btn-primary btn-sm" id="confirmOk" type="button">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ai_tool_events_goals_budget_v2_2';
+
+      const CAT_COLORS = {
+        '欲しいもの・ご褒美': '#f97316',
+        '旅行・推し活・帰省': '#0284c7',
+        'イベント・贈答': '#ec4899',
+        '税金・公的手続き': '#e11d48',
+        '車・交通': '#eab308',
+        '子ども・教育': '#8b5cf6',
+        '年払い・保険': '#059669',
+        '家電・メンテ': '#6366f1',
+        'その他': '#64748b'
+      };
+
+      // Separated cleanly into 'goal' (Q2) and 'fixed' (Q3)
+      const BASE_CATALOG = [
+        // Q2: Goals / Wants (攻め)
+        { key: 'hobby', kind: 'goal', month: 4, title: '推し活・ライブ・趣味のご褒美', amount: 40000, category: '旅行・推し活・帰省', defaults: ['single'] },
+        { key: 'gw', kind: 'goal', month: 5, title: 'GWお出かけ・旅行', amount: 50000, category: '旅行・推し活・帰省', defaults: ['family', 'couple'] },
+        { key: 'gadget', kind: 'goal', month: 7, title: '欲しいガジェット・大きな買い物', amount: 80000, category: '欲しいもの・ご褒美', defaults: ['couple', 'single'] },
+        { key: 'summer', kind: 'goal', month: 8, title: '夏休み旅行・お盆帰省', amount: 120000, category: '旅行・推し活・帰省', defaults: ['family', 'couple', 'single'] },
+        { key: 'anniv', kind: 'goal', month: 10, title: '誕生日・記念日・ご褒美ディナー', amount: 35000, category: 'イベント・贈答', defaults: ['couple'] },
+        { key: 'appliance', kind: 'goal', month: 11, title: '欲しい家電・買い替え目標', amount: 50000, category: '欲しいもの・ご褒美', defaults: ['family'] },
+        // Q3: Fixed / Essential Special Expenses (守り)
+        { key: 'otoshidama', kind: 'fixed', month: 1, title: 'お年玉・年始の帰省', amount: 35000, category: 'イベント・贈答', defaults: ['family', 'couple', 'single'] },
+        { key: 'school', kind: 'fixed', month: 3, title: '子どもの新学期・進級準備', amount: 30000, category: '子ども・教育', defaults: ['family'] },
+        { key: 'subsc', kind: 'fixed', month: 4, title: '年払いサブスク・年会費', amount: 24000, category: '年払い・保険', defaults: ['couple', 'single'] },
+        { key: 'cartax', kind: 'fixed', month: 5, title: '自動車税', amount: 34500, category: '税金・公的手続き', defaults: ['family'] },
+        { key: 'proptax', kind: 'fixed', month: 6, title: '固定資産税', amount: 60000, category: '税金・公的手続き', defaults: ['family'] },
+        { key: 'shaken', kind: 'fixed', month: 7, title: '車検・タイヤ積立', amount: 60000, category: '車・交通', defaults: ['family'] },
+        { key: 'carins', kind: 'fixed', month: 10, title: '自動車保険（年払い）', amount: 48000, category: '年払い・保険', defaults: ['family'] },
+        { key: 'furusato', kind: 'fixed', month: 11, title: 'ふるさと納税（まとめて）', amount: 50000, category: '税金・公的手続き', defaults: ['couple', 'single'] },
+        { key: 'xmas', kind: 'fixed', month: 12, title: 'クリスマス・年末年始', amount: 50000, category: 'イベント・贈答', defaults: ['family', 'couple', 'single'] }
+      ];
+
+      const TYPE_DEFAULTS = {
+        family: { startBal: 50000, style: 'bonus', summerBonus: 100000, winterBonus: 100000 },
+        couple: { startBal: 50000, style: 'steady', summerBonus: 0, winterBonus: 0 },
+        single: { startBal: 30000, style: 'steady', summerBonus: 0, winterBonus: 0 },
+        empty: { startBal: 0, style: 'steady', summerBonus: 0, winterBonus: 0 }
+      };
+
+      function getDefaultTargetYear() {
+        const now = new Date();
+        return (now.getMonth() + 1) >= 11 ? now.getFullYear() + 1 : now.getFullYear();
+      }
+
+      const defaultYear = getDefaultTargetYear();
+      const YEAR_LIST = [];
+      for (let y = defaultYear - 1; y <= defaultYear + 6; y++) YEAR_LIST.push(y);
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.years && typeof parsed.years === 'object') return parsed;
+          }
+        } catch (e) { /* fallback */ }
+        return { setupDone: false, activeYear: defaultYear, years: {} };
+      }
+
+      let store = loadStore();
+      let currentYear = store.activeYear || defaultYear;
+      let editingId = null;
+      let modalMode = 'board'; // 'board' | 'wiz-goal' | 'wiz-fixed'
+      let pendingConfirm = null;
+
+      // Wizard draft state
+      let wizStep = 1;
+      let wizType = 'family';
+      let wizRows = []; // { id, kind, month, title, amount, category, checked }
+      let wizStartBal = 50000;
+      let wizStyle = 'bonus'; // 'steady' | 'bonus' | 'buffer' | 'custom'
+      let wizSummer = 100000;
+      let wizWinter = 100000;
+      let wizCustomMonthly = 35000;
+
+      function initWizardDraftFromType(type) {
+        wizType = type;
+        const td = TYPE_DEFAULTS[type] || TYPE_DEFAULTS.family;
+        wizStartBal = td.startBal;
+        wizStyle = td.style;
+        wizSummer = td.summerBonus;
+        wizWinter = td.winterBonus;
+        wizRows = BASE_CATALOG.map((c, idx) => ({
+          id: 'w_' + c.key + '_' + idx,
+          kind: c.kind,
+          month: c.month,
+          title: c.title,
+          amount: c.amount,
+          category: c.category,
+          checked: c.defaults.includes(type)
+        }));
+        const draftItems = getWizCheckedItems();
+        wizCustomMonthly = calcMinMonthlyFromMonth({ items: draftItems }, 1, wizStartBal, wizSummer, wizWinter);
+      }
+
+      function getWizCheckedItems() {
+        return wizRows.filter((r) => r.checked).map((r, i) => ({
+          id: 'it_' + Date.now() + '_' + i,
+          month: r.month,
+          title: r.title,
+          amount: Math.max(0, Math.round(Number(r.amount) || 0)),
+          category: r.category
+        }));
+      }
+
+      function getWizEffectiveParams() {
+        const items = getWizCheckedItems();
+        const dummy = { items };
+        if (wizStyle === 'steady') {
+          const m = calcMinMonthlyFromMonth(dummy, 1, wizStartBal, 0, 0);
+          return { startBal: wizStartBal, summerBonus: 0, winterBonus: 0, monthlySave: m };
+        }
+        if (wizStyle === 'bonus') {
+          const m = calcMinMonthlyFromMonth(dummy, 1, wizStartBal, wizSummer, wizWinter);
+          return { startBal: wizStartBal, summerBonus: wizSummer, winterBonus: wizWinter, monthlySave: m };
+        }
+        if (wizStyle === 'buffer') {
+          const m = calcMinMonthlyFromMonth(dummy, 1, wizStartBal, 0, 0) + 3000;
+          return { startBal: wizStartBal, summerBonus: 0, winterBonus: 0, monthlySave: m };
+        }
+        // custom
+        return { startBal: wizStartBal, summerBonus: wizSummer, winterBonus: wizWinter, monthlySave: wizCustomMonthly };
+      }
+
+      function buildDraftYearObj() {
+        const p = getWizEffectiveParams();
+        return {
+          startBal: p.startBal,
+          monthlySave: p.monthlySave,
+          summerBonus: p.summerBonus,
+          winterBonus: p.winterBonus,
+          items: getWizCheckedItems()
+        };
+      }
+
+      function getSavedYearsList() {
+        return Object.keys(store.years || {})
+          .map((k) => Number(k))
+          .filter((y) => !isNaN(y) && store.years[y])
+          .sort((a, b) => a - b);
+      }
+
+      function renderYearOptions() {
+        const sel = document.getElementById('yearSelect');
+        if (!sel) return;
+        const savedSet = new Set(getSavedYearsList());
+        const allYears = Array.from(new Set([...YEAR_LIST, ...savedSet, currentYear])).sort((a, b) => a - b);
+        sel.innerHTML = allYears.map((y) => `<option value="${y}">${y}年${savedSet.has(y) ? '（保存済）' : ''}</option>`).join('');
+        sel.value = String(currentYear);
+      }
+
+      function saveStore() {
+        if (store.years[currentYear]) {
+          store.activeYear = currentYear;
+        } else {
+          const saved = getSavedYearsList();
+          store.activeYear = saved.length ? saved[saved.length - 1] : defaultYear;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
+        renderYearOptions();
+      }
+
+      function getYearData() {
+        return store.years[currentYear] || null;
+      }
+
+      function fmtYen(n) {
+        const num = Math.round(Number(n) || 0);
+        return (num < 0 ? '-' : '') + '¥' + Math.abs(num).toLocaleString('ja-JP');
+      }
+
+      function fmtShortYen(n) {
+        const num = Math.round(Number(n) || 0);
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+        if (abs >= 100000) return sign + Math.round(abs / 10000) + '万';
+        if (abs >= 10000) return sign + (abs / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+        return sign + abs.toLocaleString('ja-JP');
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function scrollTopSmooth() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openConfirm(title, msg, fn) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMsg').textContent = msg;
+        pendingConfirm = fn;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirm = null;
+      }
+
+      function simulate(d, monthlyOverride, summerOverride, winterOverride, ignoreReplan) {
+        const baseMonthly = monthlyOverride !== undefined ? monthlyOverride : d.monthlySave;
+        const summer = summerOverride !== undefined ? summerOverride : d.summerBonus;
+        const winter = winterOverride !== undefined ? winterOverride : d.winterBonus;
+        const rp = (!ignoreReplan && d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) ? d.replan : null;
+
+        let bal = d.startBal;
+        let minBalance = Infinity;
+        let minMonth = rp ? rp.fromMonth : 1;
+        let totalExpense = 0;
+        const months = [];
+
+        for (let m = 1; m <= 12; m++) {
+          const isPast = rp ? (m < rp.fromMonth) : false;
+          if (rp && m === rp.fromMonth) bal = Number(rp.startBalAtM) || 0;
+          const monthly = (rp && m >= rp.fromMonth)
+            ? (monthlyOverride !== undefined ? monthlyOverride : (Number(rp.monthlyAfter) || 0))
+            : baseMonthly;
+          const items = d.items.filter((it) => it.month === m);
+          const expense = items.reduce((s, it) => s + it.amount, 0);
+          const bonus = (m === 6 ? summer : 0) + (m === 12 ? winter : 0);
+          const income = monthly + bonus;
+          bal = bal + income - expense;
+          totalExpense += expense;
+          if (!isPast && bal < minBalance) { minBalance = bal; minMonth = m; }
+          months.push({ month: m, items, expense, bonus, income, endBalance: bal, isPast, isReplanStart: Boolean(rp && m === rp.fromMonth) });
+        }
+        return {
+          months,
+          totalExpense,
+          minBalance: minBalance === Infinity ? 0 : minBalance,
+          minMonth,
+          endBalance: months.length ? months[11].endBalance : d.startBal,
+          replan: rp
+        };
+      }
+
+      function calcMinMonthlyFromMonth(d, fromMonth, startBalAtM, summerBonus, winterBonus) {
+        let req = 0;
+        let cumExp = 0;
+        let cumBonus = 0;
+        for (let m = fromMonth; m <= 12; m++) {
+          cumExp += d.items.filter((it) => it.month === m).reduce((s, it) => s + it.amount, 0);
+          if (m === 6) cumBonus += summerBonus;
+          if (m === 12) cumBonus += winterBonus;
+          const elapsed = m - fromMonth + 1;
+          const need = cumExp - startBalAtM - cumBonus;
+          if (need > 0 && need / elapsed > req) req = need / elapsed;
+        }
+        return Math.ceil(req / 100) * 100;
+      }
+
+      function findBottleneckMonth(d, fromMonth, startBalAtM, summerBonus, winterBonus) {
+        let req = 0;
+        let peakMonth = 0;
+        let cumExp = 0;
+        let cumBonus = 0;
+        for (let m = fromMonth; m <= 12; m++) {
+          cumExp += d.items.filter((it) => it.month === m).reduce((s, it) => s + it.amount, 0);
+          if (m === 6) cumBonus += summerBonus;
+          if (m === 12) cumBonus += winterBonus;
+          const elapsed = m - fromMonth + 1;
+          const need = cumExp - startBalAtM - cumBonus;
+          if (need > 0 && need / elapsed > req) {
+            req = need / elapsed;
+            peakMonth = m;
+          }
+        }
+        return peakMonth;
+      }
+
+      function calcMinMonthly(d, summerBonus, winterBonus) {
+        if (d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) {
+          return calcMinMonthlyFromMonth(d, d.replan.fromMonth, Number(d.replan.startBalAtM) || 0, summerBonus, winterBonus);
+        }
+        return calcMinMonthlyFromMonth(d, 1, Number(d.startBal) || 0, summerBonus, winterBonus);
+      }
+
+      function drawChart(svgEl, sim, height) {
+        const W = 720, H = height || 248;
+        const padL = 58, padR = 18, padT = 22, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxExp = Math.max(...sim.months.map((m) => m.expense), 10000);
+        const maxBal = Math.max(...sim.months.map((m) => m.endBalance), 10000);
+        const minBal = Math.min(...sim.months.map((m) => m.endBalance), 0);
+
+        const yMax = Math.ceil(Math.max(maxExp, maxBal) / 50000) * 50000 || 50000;
+        const yMin = minBal < 0 ? Math.floor(minBal / 50000) * 50000 : 0;
+        const ySpan = Math.max(yMax - yMin, 50000);
+        const yOf = (v) => padT + ((yMax - v) / ySpan) * plotH;
+        const zeroY = yOf(0);
+        const stepX = plotW / 12;
+        const barW = Math.min(26, stepX * 0.45);
+
+        let html = '';
+        for (let i = 0; i <= 4; i++) {
+          const val = yMin + (ySpan / 4) * i;
+          const y = yOf(val);
+          const isZero = Math.abs(val) < 1;
+          html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${isZero ? '#64748b' : '#e5e9f0'}" stroke-width="${isZero ? 1.3 : 1}" stroke-dasharray="${isZero ? '' : '4 4'}" />`;
+          html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">${Math.round(val / 10000)}万</text>`;
+        }
+        if (yMin < 0) {
+          html += `<rect x="${padL}" y="${zeroY.toFixed(1)}" width="${plotW}" height="${(padT + plotH - zeroY).toFixed(1)}" fill="rgba(225,29,72,0.05)" />`;
+        }
+
+        const pts = [];
+        sim.months.forEach((m, i) => {
+          const cx = padL + stepX * i + stepX / 2;
+          const barTop = yOf(m.expense);
+          const barH = Math.max(0, zeroY - barTop);
+          html += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${barTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${m.endBalance < 0 ? '#fecdd3' : '#cbd5e1'}"><title>${m.month}月 支出:${fmtYen(m.expense)} / 残高:${fmtYen(m.endBalance)}</title></rect>`;
+          html += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${m.endBalance < 0 ? '#e11d48' : '#475569'}">${m.month}月</text>`;
+          pts.push({ x: cx, y: yOf(m.endBalance), m });
+        });
+
+        if (sim.replan) {
+          const rpIdx = sim.replan.fromMonth - 1;
+          const rx = padL + stepX * rpIdx;
+          html += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + plotH}" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4 3" />`;
+          html += `<text x="${(rx + 4).toFixed(1)}" y="${padT + 11}" font-size="10" font-weight="800" fill="#0284c7">🔄 ${sim.replan.fromMonth}月見直し</text>`;
+        }
+
+        const pathD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        html += `<path d="${pathD}" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        pts.forEach((p) => {
+          const neg = p.m.endBalance < 0;
+          html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${neg ? 6 : 4.5}" fill="${neg ? '#e11d48' : '#0d9488'}" stroke="#fff" stroke-width="2"><title>${p.m.month}月末残高: ${fmtYen(p.m.endBalance)}</title></circle>`;
+          if (neg) {
+            const ly = Math.min(p.y + 16, H - 26);
+            html += `<text x="${p.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e11d48">${fmtShortYen(p.m.endBalance)}</text>`;
+          }
+        });
+        svgEl.innerHTML = html;
+      }
+
+      /* ================= VIEW SWITCHING ================= */
+      function showWizard(startStep) {
+        wizStep = startStep || 1;
+        document.getElementById('wizardView').classList.remove('hidden');
+        document.getElementById('boardView').classList.add('hidden');
+        document.getElementById('btnReopenWizard').classList.add('hidden');
+        renderWizard();
+        scrollTopSmooth();
+      }
+
+      function showBoard() {
+        if (!getYearData()) {
+          initWizardDraftFromType('family');
+          showWizard(1);
+          return;
+        }
+        document.getElementById('wizardView').classList.add('hidden');
+        document.getElementById('boardView').classList.remove('hidden');
+        document.getElementById('btnReopenWizard').classList.remove('hidden');
+        syncFundingInputs();
+        renderBoard();
+        scrollTopSmooth();
+      }
+
+      /* ================= WIZARD RENDERING ================= */
+      function renderWizard() {
+        document.querySelectorAll('.js-year').forEach((el) => { el.textContent = currentYear; });
+        document.getElementById('wizStepBadge').textContent = `質問 ${wizStep} / 5`;
+        document.getElementById('wizBarFill').style.width = `${wizStep * 20}%`;
+
+        for (let i = 1; i <= 5; i++) {
+          document.getElementById('wiz-q' + i).classList.toggle('hidden', i !== wizStep);
+        }
+
+        document.getElementById('btnWizPrev').style.visibility = wizStep === 1 ? 'hidden' : 'visible';
+        document.getElementById('btnWizNext').textContent = wizStep === 5 ? '✅ この設定を確定して保存する' : '次へ進む →';
+
+        const skipBtn = document.getElementById('btnSkipWizard');
+        const savedYears = getSavedYearsList();
+        if (store.years[currentYear]) {
+          skipBtn.textContent = '✕ キャンセルして戻る';
+        } else if (savedYears.length > 0) {
+          skipBtn.textContent = `← ${savedYears[savedYears.length - 1]}年へ戻る`;
+        } else {
+          skipBtn.textContent = '📂 JSONから復元';
+        }
+
+        if (wizStep === 1) {
+          document.querySelectorAll('#q1Choices .choice-card').forEach((c) => {
+            c.classList.toggle('selected', c.getAttribute('data-wiz-type') === wizType);
+          });
+          const carryBanner = document.getElementById('wizCarryBanner');
+          const prevData = !store.years[currentYear] ? store.years[currentYear - 1] : null;
+          if (prevData && Array.isArray(prevData.items) && prevData.items.length > 0) {
+            const prevSim = simulate(prevData);
+            document.getElementById('wizCarryText').innerHTML =
+              `<strong>${currentYear}年はまだ未作成です。</strong>前年（${currentYear - 1}年・${prevData.items.length}件／12月末残高 ${fmtYen(Math.max(0, Math.round(prevSim.endBalance)))}）を引き継いで作成できます。`;
+            carryBanner.classList.remove('hidden');
+          } else {
+            carryBanner.classList.add('hidden');
+          }
+        } else if (wizStep === 2) {
+          renderToggleGroup('q2GoalList', 'goal');
+          updateWizTotals();
+        } else if (wizStep === 3) {
+          renderToggleGroup('q3FixedList', 'fixed');
+          updateWizTotals();
+        } else if (wizStep === 4) {
+          renderWizQ4();
+        } else if (wizStep === 5) {
+          renderWizQ5();
+        }
+      }
+
+      function renderToggleGroup(containerId, kind) {
+        const box = document.getElementById(containerId);
+        const rows = wizRows.filter((r) => r.kind === kind);
+        box.innerHTML = rows.map((r) => `
+          <div class="toggle-row ${r.checked ? 'on' : ''}">
+            <label class="toggle-left">
+              <input type="checkbox" class="toggle-check" data-wcheck="${esc(r.id)}" ${r.checked ? 'checked' : ''}>
+              <div>
+                <div class="toggle-title">${esc(r.title)}</div>
+                <div class="toggle-meta">${r.month}月・${esc(r.category)}</div>
+              </div>
+            </label>
+            <div class="toggle-amt-wrap">
+              <input type="number" inputmode="numeric" min="1" step="1" value="${r.amount}" data-wamt="${esc(r.id)}" class="tabular" aria-label="${esc(r.title)}の金額">
+              <span>円</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function updateWizTotals() {
+        const goalSum = wizRows.filter((r) => r.kind === 'goal' && r.checked).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const fixedSum = wizRows.filter((r) => r.kind === 'fixed' && r.checked).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        document.getElementById('q2GoalTotal').textContent = fmtYen(goalSum);
+        document.getElementById('q3FixedTotal').textContent = fmtYen(fixedSum);
+        document.getElementById('q3GrandTotal').textContent = fmtYen(goalSum + fixedSum);
+      }
+
+      function renderWizQ4() {
+        document.getElementById('wizStartBal').value = wizStartBal;
+        document.querySelectorAll('#q4StartPills [data-start-preset]').forEach((b) => {
+          b.classList.toggle('selected', wizStartBal === Number(b.getAttribute('data-start-preset')));
+        });
+
+        const items = getWizCheckedItems();
+        const dummy = { items };
+        const steadyM = calcMinMonthlyFromMonth(dummy, 1, wizStartBal, 0, 0);
+        const bonusM = calcMinMonthlyFromMonth(dummy, 1, wizStartBal, wizSummer, wizWinter);
+        const bonusPeakM = findBottleneckMonth(dummy, 1, wizStartBal, wizSummer, wizWinter);
+        const bufferM = steadyM + 3000;
+        const totalBonus = (Number(wizSummer) || 0) + (Number(wizWinter) || 0);
+
+        let bonusCardDesc = `夏${fmtYen(wizSummer)}・冬${fmtYen(wizWinter)}を回して毎月の負担を下げる`;
+        if (totalBonus > 0 && steadyM > 0) {
+          if (bonusM < steadyM) {
+            bonusCardDesc = `夏${fmtYen(wizSummer)}・冬${fmtYen(wizWinter)}で堅実派より月${fmtYen(steadyM - bonusM)}軽くなります`;
+          } else if (bonusPeakM >= 1 && bonusPeakM <= 5) {
+            bonusCardDesc = `6月の夏ボーナスより前の${bonusPeakM}月に出費の山があるため、月額は堅実派と同じになります`;
+          } else if (bonusPeakM >= 6 && bonusPeakM <= 11) {
+            bonusCardDesc = `12月の冬ボーナスより前の${bonusPeakM}月に出費の山があるため、月額は堅実派と同じになります`;
+          }
+        }
+
+        const styles = [
+          {
+            id: 'steady',
+            title: '🛡️ 堅実派（ボーナスなし・毎月均等）',
+            desc: '賞与に頼らず毎月だけで赤字ゼロ最小額。年金・フリーランスの方にも◎',
+            price: `${fmtYen(steadyM)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`
+          },
+          {
+            id: 'bonus',
+            title: '🎁 ボーナス併用（月々を軽くする）',
+            desc: bonusCardDesc,
+            price: `${fmtYen(bonusM)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`
+          },
+          {
+            id: 'buffer',
+            title: '🌿 ゆとり積立（毎月＋3,000円）',
+            desc: 'ボーナス頼みなし＋急な値上がりにも備える安心ペース',
+            price: `${fmtYen(bufferM)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`
+          },
+          {
+            id: 'custom',
+            title: '🎚️ 自分で金額を決める',
+            desc: '毎月の積立額やボーナス額をスライダーで自由に調整する',
+            price: `${fmtYen(wizCustomMonthly)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`
+          }
+        ];
+
+        const grid = document.getElementById('q4StyleGrid');
+        grid.innerHTML = styles.map((st) => `
+          <div class="plan-card ${wizStyle === st.id ? 'selected' : ''}" data-wstyle="${st.id}">
+            <div>
+              <h3 class="plan-name">${st.title}</h3>
+              <p class="plan-detail">${st.desc}</p>
+              <div class="plan-price tabular">${st.price}</div>
+            </div>
+            <span style="font-size:12px;font-weight:800;color:${wizStyle === st.id ? '#0f766e' : '#64748b'};">
+              ${wizStyle === st.id ? '✅ 選択中' : 'タップして選ぶ'}
+            </span>
+          </div>
+        `).join('');
+
+        // Show conditional sub-boxes cleanly
+        const showBonus = wizStyle === 'bonus' || wizStyle === 'custom';
+        const showCustom = wizStyle === 'custom';
+        document.getElementById('q4BonusBox').classList.toggle('hidden', !showBonus);
+        document.getElementById('q4CustomBox').classList.toggle('hidden', !showCustom);
+
+        if (showBonus) {
+          document.getElementById('wizSummer').value = wizSummer;
+          document.getElementById('wizWinter').value = wizWinter;
+          document.querySelectorAll('#q4BonusPills [data-bonus-preset]').forEach((b) => {
+            const v = Number(b.getAttribute('data-bonus-preset'));
+            b.classList.toggle('selected', wizSummer === v && wizWinter === v);
+          });
+          const noticeEl = document.getElementById('q4BonusNotice');
+          if (wizStyle === 'bonus' && totalBonus > 0 && steadyM > 0) {
+            noticeEl.classList.remove('hidden', 'is-amber', 'is-ok');
+            if (bonusM === steadyM && bonusPeakM >= 1 && bonusPeakM <= 5) {
+              noticeEl.classList.add('is-amber');
+              noticeEl.innerHTML = `<strong>💡 ボーナスを入れても毎月の積立が変わらない理由：</strong>6月の夏ボーナスより前の<strong>${bonusPeakM}月</strong>に出費が集中しているため、${bonusPeakM}月を赤字ゼロで乗り切るには月${fmtYen(bonusM)}が必要です。毎月の負担を下げたい場合は、上の<strong>「年初スタート資金」</strong>を増やすと下がります（ボーナス分は後半のゆとり・翌年繰越になります）。`;
+            } else if (bonusM === steadyM && bonusPeakM >= 6 && bonusPeakM <= 11) {
+              noticeEl.classList.add('is-amber');
+              noticeEl.innerHTML = `<strong>💡 ボーナスを入れても毎月の積立が変わらない理由：</strong>12月の冬ボーナスより前の<strong>${bonusPeakM}月</strong>に出費が集中しているため、${bonusPeakM}月を赤字ゼロで乗り切るには月${fmtYen(bonusM)}が必要です。6月の夏ボーナスや上の<strong>「年初スタート資金」</strong>を増やすと毎月の負担が下がります。`;
+            } else if (bonusM < steadyM && bonusPeakM >= 1 && bonusPeakM <= 5) {
+              noticeEl.classList.add('is-ok');
+              noticeEl.innerHTML = `<strong>✅ 毎月の積立が ${fmtYen(steadyM - bonusM)} 軽くなりました</strong>（月${fmtYen(steadyM)} → 月${fmtYen(bonusM)}）。※これ以上ボーナスを増やしても、6月より前の<strong>${bonusPeakM}月</strong>を赤字ゼロで乗り切るため月額は下がりません。さらに下げたい場合は上の「年初スタート資金」を増やしてください。`;
+            } else if (bonusM < steadyM) {
+              noticeEl.classList.add('is-ok');
+              noticeEl.innerHTML = `<strong>✅ ボーナス併用で毎月の積立が ${fmtYen(steadyM - bonusM)} 軽くなりました</strong>（月${fmtYen(steadyM)} → 月${fmtYen(bonusM)}）。`;
+            } else {
+              noticeEl.classList.add('hidden');
+            }
+          } else {
+            noticeEl.classList.add('hidden');
+          }
+        }
+        if (showCustom) {
+          const sliderMax = Math.max(120000, Math.ceil((Math.max(wizCustomMonthly, steadyM) * 1.4) / 10000) * 10000);
+          const range = document.getElementById('wizMonthlyRange');
+          range.max = String(sliderMax);
+          range.value = String(wizCustomMonthly);
+          document.getElementById('wizMonthly').value = wizCustomMonthly;
+        }
+      }
+
+      function renderWizQ5() {
+        const draft = buildDraftYearObj();
+        const sim = simulate(draft);
+        const card = document.getElementById('wizSummaryCard');
+        const pill = document.getElementById('wizSumPill');
+        const head = document.getElementById('wizSumHeadline');
+        const desc = document.getElementById('wizSumDesc');
+
+        if (sim.minBalance < 0) {
+          card.className = 'hero-card state-danger';
+          pill.textContent = `⚠️ ${sim.minMonth}月に不足あり`;
+          head.textContent = `毎月の積立をあと少し増やすと安心です（現在 月 ${fmtYen(draft.monthlySave)}）`;
+          desc.textContent = `${sim.minMonth}月末に ${fmtYen(sim.minBalance)} 不足します。「戻る」で金額を上げるか、確定後にワンタップ調整もできます。`;
+        } else {
+          card.className = 'hero-card state-ok';
+          pill.textContent = '✅ 全12ヶ月・赤字ゼロ';
+          head.textContent = `毎月 ${fmtYen(draft.monthlySave)} の先取りで、${currentYear}年は一度も赤字になりません`;
+          desc.textContent = `選んだ目標＆イベントは ${draft.items.length}件・合計 ${fmtYen(sim.totalExpense)} です。`;
+        }
+
+        const wizBonusText = (draft.summerBonus > 0 || draft.winterBonus > 0)
+          ? (draft.summerBonus === draft.winterBonus ? ` ＋ 夏・冬ボーナスから各 ${fmtYen(draft.summerBonus)}` : ` ＋ 夏賞与 ${fmtYen(draft.summerBonus)}・冬賞与 ${fmtYen(draft.winterBonus)}`)
+          : '（ボーナス頼みなし）';
+        document.getElementById('wizRuleLabel').textContent = sim.minBalance < 0
+          ? '⚠️ いまの設定だと途中で不足します'
+          : '📌 あなたがやること（これだけで1年間ずっと安心）';
+        document.getElementById('wizRuleMain').textContent =
+          `毎月の給料日に「${fmtYen(draft.monthlySave)}」を専用口座へ先取り${wizBonusText}`;
+
+        document.getElementById('wizSumExp').textContent = fmtYen(sim.totalExpense);
+        document.getElementById('wizSumMonthly').textContent = `${fmtYen(draft.monthlySave)} / 月`;
+        const endEl = document.getElementById('wizSumEnd');
+        endEl.textContent = fmtYen(sim.endBalance);
+        endEl.className = 'mini-stat-val ' + (sim.endBalance < 0 ? 'neg' : 'pos');
+
+        drawChart(document.getElementById('wizChart'), sim, 220);
+      }
+
+      /* ================= BOARD RENDERING ================= */
+      function setBoardStep(stepNum) {
+        document.querySelectorAll('.step-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-step') === String(stepNum)));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'step-' + stepNum));
+      }
+
+      function syncFundingInputs() {
+        const d = getYearData();
+        if (!d) return;
+        document.getElementById('inputMonthly').value = d.replan ? (Number(d.replan.monthlyAfter) || 0) : d.monthlySave;
+        document.getElementById('inputStartBal').value = d.startBal;
+        document.getElementById('inputSummerBonus').value = d.summerBonus;
+        document.getElementById('inputWinterBonus').value = d.winterBonus;
+      }
+
+      function renderBoard() {
+        const d = getYearData();
+        if (!d) { showWizard(1); return; }
+        const sim = simulate(d);
+        const minReq = calcMinMonthly(d, d.summerBonus, d.winterBonus);
+        const activeMonthly = d.replan ? (Number(d.replan.monthlyAfter) || 0) : d.monthlySave;
+
+        document.querySelectorAll('.js-year').forEach((el) => { el.textContent = currentYear; });
+
+        const heroCard = document.getElementById('heroCard');
+        const heroPill = document.getElementById('heroPill');
+        const heroHeadline = document.getElementById('heroHeadline');
+        const heroDesc = document.getElementById('heroDesc');
+        const btnHeroAutoFix = document.getElementById('btnHeroAutoFix');
+
+        if (sim.minBalance < 0) {
+          const diff = Math.max(100, minReq - activeMonthly);
+          heroCard.className = 'hero-card state-danger';
+          heroPill.textContent = `⚠️ ${sim.minMonth}月に口座ショート予測`;
+          heroHeadline.textContent = `毎月あと +${fmtYen(diff)}（月 ${fmtYen(minReq)}）で赤字ゼロにできます`;
+          heroDesc.textContent = `現在の設定だと ${sim.minMonth}月末に ${fmtYen(sim.minBalance)} 不足します。`;
+          btnHeroAutoFix.style.display = 'inline-flex';
+        } else {
+          heroCard.className = 'hero-card state-ok';
+          heroPill.textContent = '✅ 全12ヶ月・黒字キープ';
+          heroHeadline.textContent = `${currentYear}年は一度も赤字になりません`;
+          heroDesc.textContent = `12月末に ${fmtYen(sim.endBalance)} を翌年へ繰り越せます（最低必要ライン目安：月 ${fmtYen(minReq)}）。`;
+          btnHeroAutoFix.style.display = 'none';
+        }
+
+        const bBonusText = (d.summerBonus > 0 || d.winterBonus > 0)
+          ? (d.summerBonus === d.winterBonus ? ` ＋ 夏・冬ボーナスから各 ${fmtYen(d.summerBonus)}` : ` ＋ 夏賞与 ${fmtYen(d.summerBonus)}・冬賞与 ${fmtYen(d.winterBonus)}`)
+          : '（ボーナス頼みなし）';
+        const rpPrefix = d.replan ? `${d.replan.fromMonth}月からの見直しルール：` : '';
+        document.getElementById('boardRuleLabel').textContent = sim.minBalance < 0
+          ? '⚠️ 赤字を防ぐための調整ポイント'
+          : (d.replan ? `🔄 ${d.replan.fromMonth}月から途中見直し適用中（月初残高 ${fmtYen(d.replan.startBalAtM)} から再計算）` : '📌 あなたがやること（これだけで全部叶う＆赤字ゼロ）');
+        document.getElementById('boardRuleMain').textContent = sim.minBalance < 0
+          ? `${rpPrefix}毎月の先取りを「${fmtYen(minReq)}」に上げる${bBonusText}と、${sim.minMonth}月の赤字が消えます`
+          : `${rpPrefix}毎月の給料日に「${fmtYen(activeMonthly)}」を専用口座へ移すだけ${bBonusText}`;
+
+        document.getElementById('statTotalExp').textContent = fmtYen(sim.totalExpense);
+        document.getElementById('statMonthly').textContent = d.replan ? `${fmtYen(activeMonthly)} / 月（${d.replan.fromMonth}月〜）` : `${fmtYen(d.monthlySave)} / 月`;
+        const minBalEl = document.getElementById('statMinBal');
+        minBalEl.textContent = fmtYen(sim.minBalance);
+        minBalEl.className = 'mini-stat-val ' + (sim.minBalance < 0 ? 'neg' : 'pos');
+
+        // Expense list
+        const listBox = document.getElementById('expenseListContainer');
+        if (!d.items.length) {
+          listBox.innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13.5px;background:#f8fafc;border-radius:12px;">
+            まだ項目がありません。「＋ 目標・イベントを追加」または右上の「🧭 質問で作り直す」から設定できます。
+          </div>`;
+        } else {
+          let html = '';
+          for (let m = 1; m <= 12; m++) {
+            const mItems = d.items.filter((it) => it.month === m);
+            if (!mItems.length) continue;
+            const mSum = mItems.reduce((s, it) => s + it.amount, 0);
+            html += `<div class="month-group">
+              <div class="month-group-head"><span>${m}月</span><span class="tabular">小計 ${fmtYen(mSum)}</span></div>
+              ${mItems.map((it) => `
+                <div class="expense-row">
+                  <div class="row-left">
+                    <div class="row-info">
+                      <div class="row-title">${esc(it.title)}</div>
+                      <div class="row-meta">${esc(it.category)}</div>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amt tabular">${fmtYen(it.amount)}</span>
+                    <button class="icon-btn no-print" type="button" data-action="edit" data-id="${esc(it.id)}" title="編集">✎</button>
+                    <button class="icon-btn del no-print" type="button" data-action="del" data-id="${esc(it.id)}" title="削除">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+          }
+          listBox.innerHTML = html;
+        }
+
+        // Slider & Chart
+        const sliderMax = Math.max(120000, Math.ceil((Math.max(activeMonthly, minReq) * 1.4) / 10000) * 10000);
+        const rangeEl = document.getElementById('rangeMonthly');
+        rangeEl.max = String(sliderMax);
+        rangeEl.value = String(activeMonthly);
+        document.getElementById('extraSummary').textContent =
+          `年初 ${fmtYen(d.startBal)} / 賞与計 ${fmtYen(d.summerBonus + d.winterBonus)}`;
+        drawChart(document.getElementById('cashflowChart'), sim, 248);
+
+        // Board Plans
+        const p1M = calcMinMonthly(d, d.summerBonus, d.winterBonus);
+        const p2M = calcMinMonthly(d, 0, 0);
+        const p3Bonus = sim.totalExpense > 0 ? Math.max(30000, Math.round((sim.totalExpense * 0.2) / 10000) * 10000) : 0;
+        const p3M = calcMinMonthly(d, p3Bonus, p3Bonus);
+        const p3From = (d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) ? d.replan.fromMonth : 1;
+        const p3Bal = (d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) ? (Number(d.replan.startBalAtM) || 0) : (Number(d.startBal) || 0);
+        const p3Peak = findBottleneckMonth(d, p3From, p3Bal, p3Bonus, p3Bonus);
+        const p3Sub = (p3Bonus > 0 && p2M > 0 && p3M === p2M && p3Peak >= 1 && p3Peak <= 5)
+          ? `賞与各${fmtShortYen(p3Bonus)}・${p3Peak}月ピーク`
+          : `賞与各${fmtShortYen(p3Bonus)}補填`;
+        const plans = [
+          { title: '🛡️ 堅実派', sub: 'ボーナス頼みなし', monthly: p2M, summer: 0, winter: 0 },
+          { title: '🎁 賞与併用', sub: p3Sub, monthly: p3M, summer: p3Bonus, winter: p3Bonus },
+          { title: '🌿 ゆとり+3千', sub: '今の賞与＋毎月3千円', monthly: p1M + 3000, summer: Number(d.summerBonus) || 0, winter: Number(d.winterBonus) || 0 }
+        ];
+        let matchedPlan = false;
+        const planList = document.getElementById('planList');
+        planList.innerHTML = plans.map((p, idx) => {
+          const matches = (activeMonthly === p.monthly && (Number(d.summerBonus) || 0) === p.summer && (Number(d.winterBonus) || 0) === p.winter);
+          const isCurrent = matches && !matchedPlan;
+          if (isCurrent) matchedPlan = true;
+          return `
+          <button class="plan-chip-btn ${isCurrent ? 'active' : ''}" type="button" data-bplan="${idx}">
+            <span class="plan-chip-title">${p.title}</span>
+            <span class="plan-chip-price tabular">${fmtYen(p.monthly)}<span style="font-size:10.5px;font-weight:700;color:#64748b;">/月</span></span>
+            <span class="plan-chip-sub">${p.sub}</span>
+            ${isCurrent ? '<span class="plan-chip-badge">✓ 適用中</span>' : ''}
+          </button>
+        `;
+        }).join('');
+        planList.querySelectorAll('[data-bplan]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = plans[Number(btn.getAttribute('data-bplan'))];
+            if (d.replan) { d.replan.monthlyAfter = p.monthly; } else { d.monthlySave = p.monthly; }
+            d.summerBonus = p.summer;
+            d.winterBonus = p.winter;
+            syncFundingInputs();
+            saveStore();
+            renderBoard();
+            toast(`「${p.title}」（月${fmtYen(p.monthly)}）を反映しました！`);
+          });
+        });
+
+        // Table
+        document.getElementById('paidSummaryBadge').textContent = `登録項目：${d.items.length}件・年間合計 ${fmtYen(sim.totalExpense)}`;
+        renderSavedSummaryLine();
+        document.getElementById('monthTableBody').innerHTML = sim.months.map((m) => `
+          <tr class="${m.endBalance < 0 && !m.isPast ? 'deficit-row' : ''}" style="${m.isPast ? 'opacity:0.55;' : ''}">
+            <td><strong>${m.month}月</strong>${m.isReplanStart ? ' <span style="font-size:10.5px;color:#0284c7;font-weight:800;">🔄見直し</span>' : ''}${m.bonus > 0 ? ' <span style="font-size:10.5px;color:#0284c7;font-weight:700;">+賞与</span>' : ''}</td>
+            <td>+${fmtYen(m.income)}</td>
+            <td>${m.expense > 0 ? '-' + fmtYen(m.expense) : '¥0'}</td>
+            <td><strong>${fmtYen(m.endBalance)}</strong></td>
+          </tr>
+        `).join('');
+
+        // Categories
+        const catTotals = {};
+        d.items.forEach((it) => { catTotals[it.category] = (catTotals[it.category] || 0) + it.amount; });
+        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        const denom = sim.totalExpense || 1;
+        document.getElementById('catBars').innerHTML = sortedCats.length
+          ? sortedCats.map(([cat, amt]) => {
+              const pct = Math.round((amt / denom) * 100);
+              return `<div class="cat-row">
+                <div class="cat-top"><span>${esc(cat)}</span><span class="tabular">${fmtYen(amt)}（${pct}%）</span></div>
+                <div class="bar-bg"><div class="bar-fg" style="width:${pct}%;background:${CAT_COLORS[cat] || '#64748b'};"></div></div>
+              </div>`;
+            }).join('')
+          : '<p style="font-size:13px;color:#64748b;margin:0;">まだ項目がありません。</p>';
+      }
+
+      /* ================= EVENT LISTENERS ================= */
+      const yearSelect = document.getElementById('yearSelect');
+      renderYearOptions();
+      yearSelect.addEventListener('change', () => {
+        currentYear = parseInt(yearSelect.value, 10);
+        if (store.years[currentYear]) {
+          saveStore();
+          showBoard();
+          toast(`${currentYear}年（保存済み）を表示しました`);
+        } else {
+          initWizardDraftFromType('family');
+          showWizard(1);
+          toast(`${currentYear}年は未作成です（確定を押すまで保存されません）`);
+        }
+      });
+
+      document.getElementById('btnWizCarryPrev').addEventListener('click', () => {
+        const prevY = currentYear - 1;
+        const prevData = store.years[prevY];
+        if (!prevData || !prevData.items.length) return;
+        const prevSim = simulate(prevData);
+        const copied = clone(prevData);
+        delete copied.replan;
+        copied.startBal = Math.max(0, Math.round(prevSim.endBalance));
+        copied.items = copied.items.map((it, idx) => ({ ...it, id: 'cp_' + Date.now() + '_' + idx }));
+        store.years[currentYear] = copied;
+        store.setupDone = true;
+        saveStore();
+        showBoard();
+        toast(`${prevY}年から引き継いで${currentYear}年を作成しました！`);
+      });
+
+      // Wizard Q1
+      document.getElementById('q1Choices').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-wiz-type]');
+        if (!card) return;
+        initWizardDraftFromType(card.getAttribute('data-wiz-type'));
+        renderWizard();
+      });
+
+      // Wizard Q2 & Q3 toggle / amount delegation
+      ['q2GoalList', 'q3FixedList'].forEach((listId) => {
+        const el = document.getElementById(listId);
+        el.addEventListener('change', (e) => {
+          const chk = e.target.closest('[data-wcheck]');
+          if (!chk) return;
+          const row = wizRows.find((r) => r.id === chk.getAttribute('data-wcheck'));
+          if (row) {
+            row.checked = chk.checked;
+            chk.closest('.toggle-row').classList.toggle('on', row.checked);
+            updateWizTotals();
+          }
+        });
+        el.addEventListener('input', (e) => {
+          const inp = e.target.closest('[data-wamt]');
+          if (!inp) return;
+          const row = wizRows.find((r) => r.id === inp.getAttribute('data-wamt'));
+          if (row) {
+            row.amount = Math.max(0, parseInt(inp.value, 10) || 0);
+            updateWizTotals();
+          }
+        });
+      });
+
+      // Wizard Q4 style & funding
+      document.getElementById('q4StartPills').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-start-preset]');
+        if (!b) return;
+        wizStartBal = Number(b.getAttribute('data-start-preset'));
+        renderWizQ4();
+      });
+      document.getElementById('wizStartBal').addEventListener('input', (e) => {
+        wizStartBal = Math.max(0, parseInt(e.target.value, 10) || 0);
+        renderWizQ4();
+      });
+      document.getElementById('q4StyleGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-wstyle]');
+        if (!card) return;
+        const nextStyle = card.getAttribute('data-wstyle');
+        if (nextStyle === 'bonus' && wizSummer === 0 && wizWinter === 0) {
+          wizSummer = 50000;
+          wizWinter = 50000;
+        }
+        if (nextStyle === 'custom' && wizStyle !== 'custom') {
+          const items = getWizCheckedItems();
+          wizCustomMonthly = calcMinMonthlyFromMonth({ items }, 1, wizStartBal, wizSummer, wizWinter);
+        }
+        wizStyle = nextStyle;
+        renderWizQ4();
+      });
+      document.getElementById('q4BonusPills').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-bonus-preset]');
+        if (!b) return;
+        const v = Number(b.getAttribute('data-bonus-preset'));
+        wizSummer = v;
+        wizWinter = v;
+        renderWizQ4();
+      });
+      document.getElementById('wizSummer').addEventListener('input', (e) => {
+        wizSummer = Math.max(0, parseInt(e.target.value, 10) || 0);
+        renderWizQ4();
+      });
+      document.getElementById('wizWinter').addEventListener('input', (e) => {
+        wizWinter = Math.max(0, parseInt(e.target.value, 10) || 0);
+        renderWizQ4();
+      });
+      document.getElementById('wizMonthlyRange').addEventListener('input', (e) => {
+        wizCustomMonthly = Math.max(0, parseInt(e.target.value, 10) || 0);
+        document.getElementById('wizMonthly').value = wizCustomMonthly;
+        const customCardPrice = document.querySelector('[data-wstyle="custom"] .plan-price');
+        if (customCardPrice) customCardPrice.innerHTML = `${fmtYen(wizCustomMonthly)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`;
+      });
+      document.getElementById('wizMonthly').addEventListener('input', (e) => {
+        wizCustomMonthly = Math.max(0, parseInt(e.target.value, 10) || 0);
+        document.getElementById('wizMonthlyRange').value = String(wizCustomMonthly);
+        const customCardPrice = document.querySelector('[data-wstyle="custom"] .plan-price');
+        if (customCardPrice) customCardPrice.innerHTML = `${fmtYen(wizCustomMonthly)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span>`;
+      });
+
+      // Wizard Prev / Next / Skip / Reopen (ALWAYS scroll to top!)
+      document.getElementById('btnWizPrev').addEventListener('click', () => {
+        if (wizStep > 1) {
+          wizStep -= 1;
+          renderWizard();
+          scrollTopSmooth();
+        }
+      });
+      document.getElementById('btnWizNext').addEventListener('click', () => {
+        if (wizStep < 5) {
+          wizStep += 1;
+          renderWizard();
+          scrollTopSmooth();
+        } else {
+          store.years[currentYear] = buildDraftYearObj();
+          store.setupDone = true;
+          saveStore();
+          showBoard();
+          toast(`${currentYear}年のプランを確定・保存しました！`);
+        }
+      });
+      document.getElementById('btnSkipWizard').addEventListener('click', () => {
+        if (store.years[currentYear]) {
+          showBoard();
+          return;
+        }
+        const savedYears = getSavedYearsList();
+        if (savedYears.length > 0) {
+          currentYear = savedYears[savedYears.length - 1];
+          renderYearOptions();
+          showBoard();
+          toast(`保存済みの${currentYear}年へ戻りました`);
+          return;
+        }
+        document.getElementById('importFile').click();
+      });
+      document.getElementById('btnWizImportJson').addEventListener('click', () => {
+        document.getElementById('importFile').click();
+      });
+      document.getElementById('btnReopenWizard').addEventListener('click', () => {
+        initWizardDraftFromType(wizType);
+        showWizard(1);
+      });
+
+      // Board Step Nav
+      document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => setBoardStep(b.getAttribute('data-step'))));
+      document.querySelectorAll('[data-go-step]').forEach((b) => b.addEventListener('click', () => setBoardStep(b.getAttribute('data-go-step'))));
+
+      // Board Auto-fix
+      function doAutoFix() {
+        const d = getYearData();
+        if (!d) return;
+        const req = calcMinMonthly(d, d.summerBonus, d.winterBonus);
+        if (d.replan) { d.replan.monthlyAfter = req; } else { d.monthlySave = req; }
+        syncFundingInputs();
+        saveStore();
+        renderBoard();
+        toast(d.replan ? `${d.replan.fromMonth}月以降の積立額を ${fmtYen(req)} に設定しました！` : `毎月の積立額を ${fmtYen(req)} に設定しました！`);
+      }
+      document.getElementById('btnHeroAutoFix').addEventListener('click', doAutoFix);
+      document.getElementById('btnStep2AutoFix').addEventListener('click', doAutoFix);
+
+      // Board Sliders & Funding Inputs
+      document.getElementById('rangeMonthly').addEventListener('input', (e) => {
+        const d = getYearData();
+        if (!d) return;
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        if (d.replan) { d.replan.monthlyAfter = val; } else { d.monthlySave = val; }
+        document.getElementById('inputMonthly').value = val;
+        saveStore();
+        renderBoard();
+      });
+      [
+        ['inputMonthly', 'monthlySave'],
+        ['inputStartBal', 'startBal'],
+        ['inputSummerBonus', 'summerBonus'],
+        ['inputWinterBonus', 'winterBonus']
+      ].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', (e) => {
+          const d = getYearData();
+          if (!d) return;
+          const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+          if (key === 'monthlySave' && d.replan) { d.replan.monthlyAfter = val; } else { d[key] = val; }
+          saveStore();
+          renderBoard();
+        });
+        el.addEventListener('blur', () => {
+          const d = getYearData();
+          if (!d) return;
+          el.value = (key === 'monthlySave' && d.replan) ? d.replan.monthlyAfter : d[key];
+        });
+      });
+
+      // Copy Previous Year
+      document.getElementById('btnCopyPrevYear').addEventListener('click', () => {
+        const prevY = currentYear - 1;
+        const prevData = store.years[prevY];
+        if (!prevData || !prevData.items.length) {
+          toast(`${prevY}年のデータが見つかりません`);
+          return;
+        }
+        openConfirm(
+          `${prevY}年のデータを${currentYear}年へコピーしますか？`,
+          `${prevY}年の項目と積立設定をコピーし、12月末残高を年初残高に引き継ぎます。`,
+          () => {
+            const prevSim = simulate(prevData);
+            const copied = clone(prevData);
+            delete copied.replan;
+            copied.startBal = Math.max(0, Math.round(prevSim.endBalance));
+            copied.items = copied.items.map((it, idx) => ({ ...it, id: 'cp_' + Date.now() + '_' + idx }));
+            store.years[currentYear] = copied;
+            syncFundingInputs();
+            saveStore();
+            renderBoard();
+            toast(`${prevY}年から引き継ぎました！`);
+          }
+        );
+      });
+
+      // Modal Quick Chips
+      const modalChips = document.getElementById('modalChips');
+      modalChips.innerHTML = BASE_CATALOG.slice(0, 8).map((t, i) =>
+        `<button class="chip" type="button" data-q="${i}">${t.month}月 ${esc(t.title)}（${fmtYen(t.amount)}）</button>`
+      ).join('');
+      modalChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-q]');
+        if (!btn) return;
+        const t = BASE_CATALOG[Number(btn.getAttribute('data-q'))];
+        document.getElementById('fMonth').value = String(t.month);
+        document.getElementById('fCategory').value = t.category;
+        document.getElementById('fTitle').value = t.title;
+        document.getElementById('fAmount').value = String(t.amount);
+      });
+
+      function openItemModal(mode, item) {
+        modalMode = mode;
+        if (item) {
+          editingId = item.id;
+          document.getElementById('itemModalTitle').textContent = '✎ 項目を編集';
+          document.getElementById('quickPickSection').style.display = 'none';
+          document.getElementById('fMonth').value = String(item.month);
+          document.getElementById('fCategory').value = item.category;
+          document.getElementById('fTitle').value = item.title;
+          document.getElementById('fAmount').value = String(item.amount);
+        } else {
+          editingId = null;
+          document.getElementById('itemModalTitle').textContent = mode === 'wiz-goal' ? '＋ 欲しいもの・目標を追加' : (mode === 'wiz-fixed' ? '＋ 特別費・予定イベントを追加' : '＋ 目標・イベントを追加');
+          document.getElementById('quickPickSection').style.display = mode === 'board' ? 'block' : 'none';
+          document.getElementById('fCategory').value = mode === 'wiz-fixed' ? '税金・公的手続き' : '欲しいもの・ご褒美';
+          document.getElementById('fTitle').value = '';
+          document.getElementById('fAmount').value = '';
+        }
+        document.getElementById('itemModal').classList.add('open');
+      }
+      function closeItemModal() {
+        document.getElementById('itemModal').classList.remove('open');
+        editingId = null;
+      }
+
+      document.getElementById('btnOpenAddModal').addEventListener('click', () => openItemModal('board', null));
+      document.getElementById('btnWizAddGoal').addEventListener('click', () => openItemModal('wiz-goal', null));
+      document.getElementById('btnWizAddFixed').addEventListener('click', () => openItemModal('wiz-fixed', null));
+      document.getElementById('btnItemCancel').addEventListener('click', closeItemModal);
+      document.getElementById('itemModal').addEventListener('click', (e) => { if (e.target.id === 'itemModal') closeItemModal(); });
+
+      document.getElementById('itemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const month = parseInt(document.getElementById('fMonth').value, 10) || 1;
+        const category = document.getElementById('fCategory').value;
+        const title = document.getElementById('fTitle').value.trim();
+        const amount = Math.max(0, parseInt(document.getElementById('fAmount').value, 10) || 0);
+        if (!title || amount <= 0) return;
+
+        if (modalMode === 'wiz-goal' || modalMode === 'wiz-fixed') {
+          const kind = modalMode === 'wiz-goal' ? 'goal' : 'fixed';
+          wizRows.push({ id: 'wc_' + Date.now(), kind, month, title, amount, category, checked: true });
+          closeItemModal();
+          renderToggleGroup(kind === 'goal' ? 'q2GoalList' : 'q3FixedList', kind);
+          updateWizTotals();
+          toast(`「${title}」を追加しました`);
+          return;
+        }
+
+        const d = getYearData();
+        if (!d) return;
+        if (editingId) {
+          const target = d.items.find((it) => it.id === editingId);
+          if (target) { target.month = month; target.category = category; target.title = title; target.amount = amount; }
+          toast(`「${title}」を更新しました`);
+        } else {
+          d.items.push({ id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), month, title, amount, category });
+          toast(`${month}月に「${title}」を追加しました`);
+        }
+        closeItemModal();
+        saveStore();
+        renderBoard();
+      });
+
+      // Board List actions
+      document.getElementById('expenseListContainer').addEventListener('click', (e) => {
+        const d = getYearData();
+        if (!d) return;
+        const editBtn = e.target.closest('[data-action="edit"]');
+        if (editBtn) {
+          const it = d.items.find((x) => x.id === editBtn.getAttribute('data-id'));
+          if (it) openItemModal('board', it);
+          return;
+        }
+        const delBtn = e.target.closest('[data-action="del"]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-id');
+          d.items = d.items.filter((x) => x.id !== id);
+          saveStore();
+          renderBoard();
+          toast('項目を削除しました');
+        }
+      });
+
+      // Mid-Year Replan Modal
+      function updateReplanPreview(autoFillMonthly) {
+        const d = getYearData();
+        if (!d) return;
+        const m = parseInt(document.getElementById('rpMonth').value, 10) || 6;
+        const bal = parseInt(document.getElementById('rpBal').value, 10) || 0;
+        const req = calcMinMonthlyFromMonth(d, m, bal, d.summerBonus, d.winterBonus);
+        const remCount = 13 - m;
+        const remExp = d.items.filter((it) => it.month >= m).reduce((sum, it) => sum + it.amount, 0);
+        document.getElementById('rpPreviewLabel').textContent = `🎯 ${m}月〜12月（残り${remCount}ヶ月）を赤字ゼロにする目安`;
+        document.getElementById('rpPreviewMain').textContent = `毎月の積立を「${fmtYen(req)} / 月」にすれば立て直せます`;
+        document.getElementById('rpPreviewSub').textContent = `残り期間の合計支出：${fmtYen(remExp)}（現在残高 ${fmtYen(bal)} からスタート）`;
+        if (autoFillMonthly) document.getElementById('rpMonthly').value = req;
+      }
+
+      function openReplanModal() {
+        const d = getYearData();
+        if (!d) return;
+        const nowMonth = Math.min(12, Math.max(2, new Date().getMonth() + 1));
+        const defaultM = d.replan ? d.replan.fromMonth : nowMonth;
+        document.getElementById('rpMonth').value = String(defaultM);
+        if (d.replan) {
+          document.getElementById('rpBal').value = d.replan.startBalAtM;
+          document.getElementById('rpMonthly').value = d.replan.monthlyAfter;
+          document.getElementById('btnReplanReset').classList.remove('hidden');
+          updateReplanPreview(false);
+        } else {
+          const baseSim = simulate(d, undefined, undefined, undefined, true);
+          const prevEnd = defaultM > 1 ? baseSim.months[defaultM - 2].endBalance : d.startBal;
+          document.getElementById('rpBal').value = Math.round(prevEnd);
+          document.getElementById('btnReplanReset').classList.add('hidden');
+          updateReplanPreview(true);
+        }
+        document.getElementById('replanModal').classList.add('open');
+      }
+      function closeReplanModal() { document.getElementById('replanModal').classList.remove('open'); }
+
+      document.getElementById('btnOpenReplan').addEventListener('click', openReplanModal);
+      document.getElementById('btnReplanCancel').addEventListener('click', closeReplanModal);
+      document.getElementById('replanModal').addEventListener('click', (e) => { if (e.target.id === 'replanModal') closeReplanModal(); });
+      document.getElementById('rpMonth').addEventListener('change', () => {
+        const d = getYearData();
+        if (!d) return;
+        const m = parseInt(document.getElementById('rpMonth').value, 10) || 6;
+        const baseSim = simulate(d, undefined, undefined, undefined, true);
+        const prevEnd = m > 1 ? baseSim.months[m - 2].endBalance : d.startBal;
+        document.getElementById('rpBal').value = Math.round(prevEnd);
+        updateReplanPreview(true);
+      });
+      document.getElementById('rpBal').addEventListener('input', () => updateReplanPreview(true));
+      document.getElementById('btnReplanApply').addEventListener('click', () => {
+        const d = getYearData();
+        if (!d) return;
+        const m = parseInt(document.getElementById('rpMonth').value, 10) || 6;
+        const bal = parseInt(document.getElementById('rpBal').value, 10) || 0;
+        const monthlyAfter = Math.max(0, parseInt(document.getElementById('rpMonthly').value, 10) || 0);
+        d.replan = { fromMonth: m, startBalAtM: bal, monthlyAfter };
+        closeReplanModal();
+        syncFundingInputs();
+        saveStore();
+        renderBoard();
+        toast(`${m}月からの見直しプラン（月 ${fmtYen(monthlyAfter)}）を反映しました！`);
+      });
+      document.getElementById('btnReplanReset').addEventListener('click', () => {
+        const d = getYearData();
+        if (!d) return;
+        delete d.replan;
+        closeReplanModal();
+        syncFundingInputs();
+        saveStore();
+        renderBoard();
+        toast('途中見直しを解除し、1月からの通常計算に戻しました');
+      });
+
+      // Export / Import / Print
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const d = getYearData();
+        if (!d) return;
+        const rows = [['年', '月', '項目名', 'カテゴリ', '金額(円)']];
+        [...d.items].sort((a, b) => a.month - b.month).forEach((it) => {
+          rows.push([`${currentYear}年`, `${it.month}月`, it.title, it.category, it.amount]);
+        });
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentYear}_events_goals_budget.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast(`${currentYear}年のCSVを書き出しました`);
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'events_goals_budget_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('全年のバックアップ（JSON）を保存しました');
+      });
+
+      const importInput = document.getElementById('importFile');
+      document.getElementById('btnImportJson').addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && parsed.years && typeof parsed.years === 'object') {
+              const cleanYears = {};
+              Object.keys(parsed.years).forEach((k) => {
+                const yr = parseInt(k, 10);
+                const yd = parsed.years[k];
+                if (isNaN(yr) || !yd || typeof yd !== 'object') return;
+                const items = Array.isArray(yd.items) ? yd.items.map((it, idx) => ({
+                  id: String(it.id || ('imp_' + Date.now() + '_' + idx)),
+                  month: Math.min(12, Math.max(1, parseInt(it.month, 10) || 1)),
+                  title: String(it.title || '項目').slice(0, 60),
+                  amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+                  category: String(it.category || 'その他')
+                })) : [];
+                const cleaned = {
+                  startBal: Math.max(0, Math.round(Number(yd.startBal) || 0)),
+                  monthlySave: Math.max(0, Math.round(Number(yd.monthlySave) || 0)),
+                  summerBonus: Math.max(0, Math.round(Number(yd.summerBonus) || 0)),
+                  winterBonus: Math.max(0, Math.round(Number(yd.winterBonus) || 0)),
+                  items
+                };
+                if (yd.replan && yd.replan.fromMonth >= 2 && yd.replan.fromMonth <= 12) {
+                  cleaned.replan = {
+                    fromMonth: parseInt(yd.replan.fromMonth, 10),
+                    startBalAtM: Math.round(Number(yd.replan.startBalAtM) || 0),
+                    monthlyAfter: Math.max(0, Math.round(Number(yd.replan.monthlyAfter) || 0))
+                  };
+                }
+                cleanYears[yr] = cleaned;
+              });
+              const importedYearNums = Object.keys(cleanYears).map(Number).sort((a, b) => a - b);
+              store = {
+                setupDone: importedYearNums.length > 0,
+                activeYear: cleanYears[parsed.activeYear] ? Number(parsed.activeYear) : (importedYearNums[importedYearNums.length - 1] || defaultYear),
+                years: cleanYears
+              };
+              currentYear = store.activeYear;
+              saveStore();
+              if (importedYearNums.length > 0) {
+                showBoard();
+                toast(`バックアップを復元しました（${importedYearNums.map((y) => y + '年').join('・')}）`);
+              } else {
+                initWizardDraftFromType('family');
+                showWizard(1);
+                toast('バックアップに有効な年データが含まれていませんでした');
+              }
+            } else { throw new Error('invalid'); }
+          } catch (err) { toast('JSONファイルの形式が正しくありません'); }
+          importInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      function getSavedYearSummaries() {
+        return Object.keys(store.years || {})
+          .map((k) => Number(k))
+          .filter((y) => !isNaN(y) && store.years[y])
+          .sort((a, b) => a - b)
+          .map((y) => {
+            const yd = store.years[y];
+            const items = Array.isArray(yd.items) ? yd.items : [];
+            const total = items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+            const monthly = (yd.replan && yd.replan.monthlyAfter != null) ? yd.replan.monthlyAfter : (yd.monthlySave || 0);
+            return { year: y, count: items.length, total, monthly };
+          });
+      }
+
+      function renderSavedSummaryLine() {
+        const el = document.getElementById('savedDataSummaryLine');
+        if (!el) return;
+        const list = getSavedYearSummaries();
+        if (!list.length) {
+          el.textContent = '現在ブラウザに保存されているデータはありません。';
+          return;
+        }
+        el.textContent = '現在保存中：' + list.map((x) => `${x.year}年（${x.count}件・合計${fmtYen(x.total)}）`).join(' ／ ');
+      }
+
+      function syncResetOptStyles() {
+        const scope = document.querySelector('input[name="resetScope"]:checked')?.value || 'year';
+        document.getElementById('resetOptYear').classList.toggle('selected', scope === 'year');
+        document.getElementById('resetOptAll').classList.toggle('selected', scope === 'all');
+        document.getElementById('resetTargetYear').disabled = (scope !== 'year');
+      }
+
+      function openResetModal() {
+        const list = getSavedYearSummaries();
+        const box = document.getElementById('resetSavedList');
+        const sel = document.getElementById('resetTargetYear');
+        if (!list.length) {
+          box.innerHTML = '<div style="font-size:12.5px;color:#64748b;">保存されているデータはありません。</div>';
+          sel.innerHTML = `<option value="${currentYear}">${currentYear}年</option>`;
+        } else {
+          box.innerHTML = list.map((x) => `
+            <div class="saved-list-item">
+              <span class="saved-yr-tag">${x.year}年${x.year === currentYear ? '<span class="saved-cur-badge">表示中</span>' : ''}</span>
+              <span style="color:#475569;">${x.count}件・合計 ${fmtYen(x.total)}（月${fmtYen(x.monthly)}）</span>
+            </div>
+          `).join('');
+          sel.innerHTML = list.map((x) => `
+            <option value="${x.year}" ${x.year === currentYear ? 'selected' : ''}>${x.year}年（${x.count}件・合計${fmtYen(x.total)}）${x.year === currentYear ? ' ← 表示中' : ''}</option>
+          `).join('');
+        }
+        const yearRadio = document.querySelector('input[name="resetScope"][value="year"]');
+        if (yearRadio) yearRadio.checked = true;
+        syncResetOptStyles();
+        document.getElementById('resetModal').classList.add('open');
+      }
+
+      function closeResetModal() {
+        document.getElementById('resetModal').classList.remove('open');
+      }
+
+      document.getElementById('btnOpenResetModal').addEventListener('click', openResetModal);
+      document.getElementById('btnResetModalCancel').addEventListener('click', closeResetModal);
+      document.getElementById('resetModal').addEventListener('click', (e) => {
+        if (e.target.id === 'resetModal') closeResetModal();
+      });
+      document.querySelectorAll('input[name="resetScope"]').forEach((r) => {
+        r.addEventListener('change', syncResetOptStyles);
+      });
+      document.getElementById('resetTargetYear').addEventListener('click', (e) => e.stopPropagation());
+
+      document.getElementById('btnResetModalNext').addEventListener('click', () => {
+        const scope = document.querySelector('input[name="resetScope"]:checked')?.value || 'year';
+        const list = getSavedYearSummaries();
+        closeResetModal();
+
+        if (scope === 'year') {
+          const targetY = Number(document.getElementById('resetTargetYear').value) || currentYear;
+          const info = list.find((x) => x.year === targetY);
+          const detail = info ? `（${info.count}件・年間合計 ${fmtYen(info.total)}）` : '';
+          openConfirm(
+            `【最終確認】${targetY}年のデータをリセットしますか？`,
+            `${targetY}年の保存データ${detail}をブラウザから消去します。他の年のデータはそのまま残ります。`,
+            () => {
+              delete store.years[targetY];
+              if (Object.keys(store.years).length === 0) store.setupDone = false;
+              saveStore();
+              if (targetY === currentYear) {
+                initWizardDraftFromType('family');
+                showWizard(1);
+              } else {
+                renderBoard();
+              }
+              toast(`${targetY}年のデータをリセットしました`);
+            }
+          );
+        } else {
+          const yearsText = list.length ? list.map((x) => `${x.year}年`).join('・') : 'すべて';
+          openConfirm(
+            `【最終確認】全データ（${list.length || 1}年分）を完全初期化しますか？`,
+            `対象：${yearsText} のデータをブラウザから完全に消去し、購入直後の初期状態に戻します。必要な場合は先に「全年データ保存（JSON）」でバックアップしてください。`,
+            () => {
+              try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+              store = { setupDone: false, activeYear: defaultYear, years: {} };
+              currentYear = defaultYear;
+              renderYearOptions();
+              initWizardDraftFromType('family');
+              showWizard(1);
+              toast('すべてのデータを初期化しました');
+            }
+          );
+        }
+      });
+
+      document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOk').addEventListener('click', () => {
+        const fn = pendingConfirm;
+        closeConfirm();
+        if (fn) fn();
+      });
+      document.getElementById('confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeConfirm(); });
+
+      // Auto-select numeric inputs on focus for effortless mobile editing
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'number') {
+          const inp = e.target;
+          setTimeout(() => { try { inp.select(); } catch (err) {} }, 0);
+        }
+      });
+
+      // 1-tap copy saving rule for LINE / memo
+      document.getElementById('btnCopyRule').addEventListener('click', () => {
+        const d = getYearData();
+        if (!d) return;
+        const sim = simulate(d);
+        const activeMonthly = d.replan ? (Number(d.replan.monthlyAfter) || 0) : d.monthlySave;
+        const bonusLine = (d.summerBonus > 0 || d.winterBonus > 0)
+          ? `夏 ${fmtYen(d.summerBonus)} ／ 冬 ${fmtYen(d.winterBonus)}`
+          : 'なし';
+        const lines = [
+          `【${currentYear}年 イベント＆欲しいもの積立ルール】`,
+          d.replan
+            ? `・${d.replan.fromMonth}月からの毎月積立：${fmtYen(activeMonthly)} / 月（月初残高 ${fmtYen(d.replan.startBalAtM)} から見直し）`
+            : `・毎月の先取り積立：${fmtYen(activeMonthly)} / 月`,
+          `・ボーナス補填：${bonusLine}`,
+          `・年初スタート資金：${fmtYen(d.startBal)}`,
+          `・年間予定：${d.items.length}件・合計 ${fmtYen(sim.totalExpense)}（12月末見込み残高 ${fmtYen(sim.endBalance)}）`
+        ];
+        const text = lines.join('\n');
+        const done = () => toast('積立ルールをコピーしました（LINEやメモに貼り付けできます）');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            ta.remove();
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          ta.remove();
+          done();
+        }
+      });
+
+      // Boot
+      initWizardDraftFromType('family');
+      if (store.setupDone && store.years[currentYear]) {
+        showBoard();
+      } else {
+        showWizard(1);
+      }
+    })();
+  </script>
+</body>
+</html>
