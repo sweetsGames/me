@@ -2901,6 +2901,12 @@
       });
 
       // Export / Import / Print
+      function getTimestampSuffix() {
+        const now = new Date();
+        const p = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
+      }
+
       document.getElementById('btnExportCsv').addEventListener('click', () => {
         const d = getYearData();
         if (!d) return;
@@ -2913,7 +2919,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${currentYear}_events_goals_budget.csv`;
+        a.download = `${currentYear}_events_goals_budget_${getTimestampSuffix()}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2926,7 +2932,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'events_goals_budget_backup.json';
+        a.download = `events_goals_budget_backup_${getTimestampSuffix()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2995,7 +3001,14 @@
         reader.readAsText(file);
       });
 
-      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        const origTitle = document.title;
+        document.title = `${currentYear}_events_goals_budget_${getTimestampSuffix()}`;
+        const restore = () => { document.title = origTitle; };
+        window.addEventListener('afterprint', restore, { once: true });
+        window.print();
+        setTimeout(restore, 1500);
+      });
 
       function getSavedYearSummaries() {
         return Object.keys(store.years || {})
