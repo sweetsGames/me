@@ -1062,6 +1062,110 @@
       line-height: 1.35;
     }
 
+    .action-rule-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .btn-copy-rule {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      background: #fff;
+      color: #0f766e;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy-rule:hover { background: #f0fdfa; border-color: #14b8a6; }
+    .plan-chips-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .plan-chips-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+    .plan-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .plan-chips-grid { gap: 6px; }
+    }
+    .plan-chip-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 3px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .plan-chip-btn:hover { border-color: #99f6e4; background: #f8fafc; }
+    .plan-chip-btn.active {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.12);
+    }
+    .plan-chip-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .plan-chip-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f766e;
+      line-height: 1.2;
+    }
+    .plan-chip-sub {
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.3;
+    }
+    .plan-chip-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: #0d9488;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .wiz-restore-bar {
+      margin-top: 12px;
+      text-align: center;
+    }
+    .wiz-restore-link {
+      background: none;
+      border: none;
+      color: #0f766e;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 4px 8px;
+      font-family: inherit;
+    }
+    .wiz-restore-link:hover { color: #115e59; }
+
     @media print {
       .no-print, .header, .step-nav, #wizardView { display: none !important; }
       #boardView { display: block !important; }
@@ -1097,7 +1201,7 @@
       <div class="wizard-card">
         <div class="wiz-progress-row">
           <span class="wiz-step-badge" id="wizStepBadge">質問 1 / 5</span>
-          <button class="btn btn-ghost btn-sm" id="btnSkipWizard" type="button">スキップしてボードを見る →</button>
+          <button class="btn btn-ghost btn-sm" id="btnSkipWizard" type="button">📂 JSONから復元</button>
         </div>
         <div class="wiz-bar-track">
           <div class="wiz-bar-fill" id="wizBarFill" style="width:20%;"></div>
@@ -1149,6 +1253,9 @@
                 <div class="choice-sub">次の画面で「欲しいもの」と「予定イベント」だけチェックして作成</div>
               </div>
             </button>
+          </div>
+          <div class="wiz-restore-bar">
+            <button class="wiz-restore-link" id="btnWizImportJson" type="button">📂 バックアップ（JSON）をお持ちの方はこちらから復元</button>
           </div>
         </div>
 
@@ -1292,7 +1399,10 @@
           </div>
         </div>
         <div class="action-rule-box">
-          <div class="action-rule-label" id="boardRuleLabel">📌 あなたがやること（これだけで全部叶う＆赤字ゼロ）</div>
+          <div class="action-rule-head">
+            <div class="action-rule-label" id="boardRuleLabel" style="margin:0;">📌 あなたがやること（これだけで全部叶う＆赤字ゼロ）</div>
+            <button class="btn-copy-rule no-print" id="btnCopyRule" type="button">📋 メモ・LINE用にコピー</button>
+          </div>
           <div class="action-rule-main tabular" id="boardRuleMain"></div>
         </div>
         <div class="hero-stats tabular">
@@ -1387,13 +1497,10 @@
           <div class="chart-wrap">
             <svg id="cashflowChart" class="chart-svg" viewBox="0 0 720 248" role="img" aria-label="12ヶ月口座残高推移グラフ"></svg>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">🧮 赤字にならないおすすめ積立プラン</h2>
+          <div class="plan-chips-wrap no-print">
+            <p class="plan-chips-label">🧮 ワンタップでおすすめ積立プランを比較（グラフが即座に切り替わります）</p>
+            <div class="plan-chips-grid" id="planList"></div>
           </div>
-          <div class="plan-list" id="planList"></div>
         </div>
       </section>
 
@@ -1994,11 +2101,11 @@
         const skipBtn = document.getElementById('btnSkipWizard');
         const savedYears = getSavedYearsList();
         if (store.years[currentYear]) {
-          skipBtn.textContent = '✕ キャンセルしてボードへ戻る';
+          skipBtn.textContent = '✕ キャンセルして戻る';
         } else if (savedYears.length > 0) {
-          skipBtn.textContent = `← 保存済みの${savedYears[savedYears.length - 1]}年へ戻る`;
+          skipBtn.textContent = `← ${savedYears[savedYears.length - 1]}年へ戻る`;
         } else {
-          skipBtn.textContent = 'サンプルでボードを見る →';
+          skipBtn.textContent = '📂 JSONから復元';
         }
 
         if (wizStep === 1) {
@@ -2317,13 +2424,13 @@
         const p3From = (d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) ? d.replan.fromMonth : 1;
         const p3Bal = (d.replan && d.replan.fromMonth >= 2 && d.replan.fromMonth <= 12) ? (Number(d.replan.startBalAtM) || 0) : (Number(d.startBal) || 0);
         const p3Peak = findBottleneckMonth(d, p3From, p3Bal, p3Bonus, p3Bonus);
-        const p3Desc = (p3Bonus > 0 && p2M > 0 && p3M === p2M && p3Peak >= 1 && p3Peak <= 5)
-          ? `夏・冬各${fmtYen(p3Bonus)}補填（6月前の${p3Peak}月が出費の山のため月額は同じ）`
-          : `夏・冬ボーナス各${fmtYen(p3Bonus)}を補填`;
+        const p3Sub = (p3Bonus > 0 && p2M > 0 && p3M === p2M && p3Peak >= 1 && p3Peak <= 5)
+          ? `賞与各${fmtShortYen(p3Bonus)}・${p3Peak}月ピーク`
+          : `賞与各${fmtShortYen(p3Bonus)}補填`;
         const plans = [
-          { title: '🛡️ ボーナス頼みゼロ（堅実）', desc: '賞与に頼らず毎月均等だけで赤字ゼロ最小額', monthly: p2M, summer: 0, winter: 0 },
-          { title: '🎁 ボーナス併用で月々ラク型', desc: p3Desc, monthly: p3M, summer: p3Bonus, winter: p3Bonus },
-          { title: '🌿 ゆとり積立（毎月＋3,000円）', desc: '今の賞与設定のまま、急な値上がりにも備える安心ペース', monthly: p1M + 3000, summer: Number(d.summerBonus) || 0, winter: Number(d.winterBonus) || 0 }
+          { title: '🛡️ 堅実派', sub: 'ボーナス頼みなし', monthly: p2M, summer: 0, winter: 0 },
+          { title: '🎁 賞与併用', sub: p3Sub, monthly: p3M, summer: p3Bonus, winter: p3Bonus },
+          { title: '🌿 ゆとり+3千', sub: '今の賞与＋毎月3千円', monthly: p1M + 3000, summer: Number(d.summerBonus) || 0, winter: Number(d.winterBonus) || 0 }
         ];
         let matchedPlan = false;
         const planList = document.getElementById('planList');
@@ -2332,14 +2439,12 @@
           const isCurrent = matches && !matchedPlan;
           if (isCurrent) matchedPlan = true;
           return `
-          <div class="plan-card ${isCurrent ? 'rec' : ''}">
-            <div>
-              <h3 class="plan-name">${p.title}</h3>
-              <p class="plan-detail">${p.desc}</p>
-              <div class="plan-price tabular">${fmtYen(p.monthly)} <span style="font-size:12px;font-weight:700;color:#64748b;">/ 月</span></div>
-            </div>
-            <button class="btn ${isCurrent ? 'btn-primary' : 'btn-soft'} btn-sm" type="button" data-bplan="${idx}">${isCurrent ? '✅ 現在の設定' : 'このプランを反映'}</button>
-          </div>
+          <button class="plan-chip-btn ${isCurrent ? 'active' : ''}" type="button" data-bplan="${idx}">
+            <span class="plan-chip-title">${p.title}</span>
+            <span class="plan-chip-price tabular">${fmtYen(p.monthly)}<span style="font-size:10.5px;font-weight:700;color:#64748b;">/月</span></span>
+            <span class="plan-chip-sub">${p.sub}</span>
+            ${isCurrent ? '<span class="plan-chip-badge">✓ 適用中</span>' : ''}
+          </button>
         `;
         }).join('');
         planList.querySelectorAll('[data-bplan]').forEach((btn) => {
@@ -2351,7 +2456,6 @@
             syncFundingInputs();
             saveStore();
             renderBoard();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
             toast(`「${p.title}」（月${fmtYen(p.monthly)}）を反映しました！`);
           });
         });
@@ -2537,10 +2641,10 @@
           toast(`保存済みの${currentYear}年へ戻りました`);
           return;
         }
-        store.years[currentYear] = buildDraftYearObj();
-        store.setupDone = true;
-        saveStore();
-        showBoard();
+        document.getElementById('importFile').click();
+      });
+      document.getElementById('btnWizImportJson').addEventListener('click', () => {
+        document.getElementById('importFile').click();
       });
       document.getElementById('btnReopenWizard').addEventListener('click', () => {
         initWizardDraftFromType(wizType);
@@ -3013,6 +3117,59 @@
         if (fn) fn();
       });
       document.getElementById('confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeConfirm(); });
+
+      // Auto-select numeric inputs on focus for effortless mobile editing
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'number') {
+          const inp = e.target;
+          setTimeout(() => { try { inp.select(); } catch (err) {} }, 0);
+        }
+      });
+
+      // 1-tap copy saving rule for LINE / memo
+      document.getElementById('btnCopyRule').addEventListener('click', () => {
+        const d = getYearData();
+        if (!d) return;
+        const sim = simulate(d);
+        const activeMonthly = d.replan ? (Number(d.replan.monthlyAfter) || 0) : d.monthlySave;
+        const bonusLine = (d.summerBonus > 0 || d.winterBonus > 0)
+          ? `夏 ${fmtYen(d.summerBonus)} ／ 冬 ${fmtYen(d.winterBonus)}`
+          : 'なし';
+        const lines = [
+          `【${currentYear}年 イベント＆欲しいもの積立ルール】`,
+          d.replan
+            ? `・${d.replan.fromMonth}月からの毎月積立：${fmtYen(activeMonthly)} / 月（月初残高 ${fmtYen(d.replan.startBalAtM)} から見直し）`
+            : `・毎月の先取り積立：${fmtYen(activeMonthly)} / 月`,
+          `・ボーナス補填：${bonusLine}`,
+          `・年初スタート資金：${fmtYen(d.startBal)}`,
+          `・年間予定：${d.items.length}件・合計 ${fmtYen(sim.totalExpense)}（12月末見込み残高 ${fmtYen(sim.endBalance)}）`
+        ];
+        const text = lines.join('\n');
+        const done = () => toast('積立ルールをコピーしました（LINEやメモに貼り付けできます）');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            ta.remove();
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          ta.remove();
+          done();
+        }
+      });
 
       // Boot
       initWizardDraftFromType('family');
